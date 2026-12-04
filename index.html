@@ -357,10 +357,13 @@ function setActive(appId){
   const pop=document.getElementById('appPop');
   if(!appId){pop.hidden=true;return}
   const card=cardForId(appId);const panel=document.querySelector(`#appPanels .app-panel[data-app-id="${appId}"]`);
-  if(panel&&!panel.querySelector('iframe')){const f=document.createElement('iframe');f.src=card.href;f.title=nameOf(card);f.setAttribute('allow',FRAME_ALLOW);f.setAttribute('allowfullscreen','');panel.append(f)}
+  const old=panel&&panel.querySelector('iframe');if(old&&Date.now()-(+old.dataset.loadedAt||0)>6e5){old.src=freshSrc(card.href);old.dataset.loadedAt=Date.now()}
+  if(panel&&!panel.querySelector('iframe')){const f=document.createElement('iframe');f.src=freshSrc(card.href);f.dataset.loadedAt=Date.now();f.title=nameOf(card);f.setAttribute('allow',FRAME_ALLOW);f.setAttribute('allowfullscreen','');panel.append(f)}
   pop.href=card.href;pop.hidden=false;
   document.querySelector(`#appTabs .app-tab[data-app-id="${appId}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
+// open apps with a fresh address so a phone never shows a saved old copy; a tab left for 10+ minutes reloads when you come back to it
+function freshSrc(href){try{const u=new URL(href,location.href);if(u.origin===location.origin)return href;u.searchParams.set('_tb',Date.now().toString(36));return u.toString()}catch(e){return href}}
 function ensureTab(card){
   const appId=appIdFor(card);
   if(document.querySelector(`#appTabs .app-tab[data-app-id="${appId}"]`))return appId;
