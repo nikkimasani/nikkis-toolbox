@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolbox-portfolio-v7';
+const CACHE_NAME = 'toolbox-portfolio-v8';
 
 const STATIC_ASSETS = [
   '/manifest.json',
@@ -41,6 +41,8 @@ self.addEventListener('activate', e => {
     caches.keys().then(keys =>
       Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
+      // reload any open toolbox window so it switches to this version right away
+      .then(() => self.clients.matchAll({ type: 'window' })).then(ws => ws.forEach(w => { try { w.navigate(w.url); } catch (_) {} }))
   );
 });
 
@@ -57,7 +59,8 @@ self.addEventListener('fetch', e => {
   const isNavigation = e.request.mode === 'navigate' || accept.includes('text/html');
   if (isNavigation || url.pathname === '/' || url.pathname.endsWith('/index.html')) {
     e.respondWith(
-      fetch(e.request, { cache: 'no-store' }).then(async resp => {
+      // fetch the plain URL: Safari rejects re-fetching a navigation request with options, which showed the offline message
+      fetch(url.href, { cache: 'no-store', credentials: 'same-origin' }).catch(() => fetch(e.request)).then(async resp => {
         if (!resp.ok) return resp;
         const html = updateLauncher(await resp.text());
         const headers = new Headers(resp.headers);
