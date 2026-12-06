@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolbox-portfolio-v8';
+const CACHE_NAME = 'toolbox-portfolio-v9';
 
 const STATIC_ASSETS = [
   '/manifest.json',
@@ -54,6 +54,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (url.origin !== location.origin) return;
+  // Recapp has its own offline support under /recapp/; never treat its pages as the toolbox.
+  if (url.pathname === '/recapp' || url.pathname.startsWith('/recapp/')) return;
 
   const accept = e.request.headers.get('accept') || '';
   const isNavigation = e.request.mode === 'navigate' || accept.includes('text/html');

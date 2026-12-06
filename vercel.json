@@ -1,6 +1,27 @@
 {
   "rewrites": [
-    { "source": "/api/wtm-fever-register", "destination": "/api/wtm-fever-auth?op=register" },
-    { "source": "/api/wtm-fever-token", "destination": "/api/wtm-fever-auth?op=token" }
+    {
+      "source": "/api/wtm-fever-register",
+      "destination": "/api/wtm-fever-auth?op=register"
+    },
+    {
+      "source": "/api/wtm-fever-token",
+      "destination": "/api/wtm-fever-auth?op=token"
+    },
+    {
+      "source": "/recapp/",
+      "destination": "https://meeting-notes-eta-ecru.vercel.app/"
+    },
+    {
+      "source": "/recapp/:path*",
+      "destination": "https://meeting-notes-eta-ecru.vercel.app/:path*"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/recapp",
+      "destination": "/recapp/",
+      "permanent": true
+    }
   ]
 }
