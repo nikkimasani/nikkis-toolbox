@@ -15,12 +15,25 @@
     {
       "source": "/recapp/:path*",
       "destination": "https://meeting-notes-eta-ecru.vercel.app/:path*"
+    },
+    {
+      "source": "/reader/",
+      "destination": "https://reader-hub-rust.vercel.app/"
+    },
+    {
+      "source": "/reader/:path*",
+      "destination": "https://reader-hub-rust.vercel.app/:path*"
     }
   ],
   "redirects": [
     {
       "source": "/recapp",
       "destination": "/recapp/",
+      "permanent": true
+    },
+    {
+      "source": "/reader",
+      "destination": "/reader/",
       "permanent": true
     }
   ]

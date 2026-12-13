@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolbox-portfolio-v9';
+const CACHE_NAME = 'toolbox-portfolio-v10';
 
 const STATIC_ASSETS = [
   '/manifest.json',
@@ -56,6 +56,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // Recapp has its own offline support under /recapp/; never treat its pages as the toolbox.
   if (url.pathname === '/recapp' || url.pathname.startsWith('/recapp/')) return;
+  // The Book Nook runs under /reader/ the same way, for the same reason.
+  if (url.pathname === '/reader' || url.pathname.startsWith('/reader/')) return;
 
   const accept = e.request.headers.get('accept') || '';
   const isNavigation = e.request.mode === 'navigate' || accept.includes('text/html');
