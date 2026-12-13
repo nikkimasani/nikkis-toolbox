@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolbox-portfolio-v9';
+const CACHE_NAME = 'toolbox-portfolio-v10';
 
 const STATIC_ASSETS = [
   '/manifest.json',
