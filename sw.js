@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolbox-portfolio-v11';
+const CACHE_NAME = 'toolbox-portfolio-v12';
 
 const STATIC_ASSETS = [
   '/manifest.json',
@@ -39,7 +39,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('toolbox-portfolio') && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
       // reload any open toolbox window so it switches to this version right away
       .then(() => self.clients.matchAll({ type: 'window' })).then(ws => ws.forEach(w => { try { w.navigate(w.url); } catch (_) {} }))
