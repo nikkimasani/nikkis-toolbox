@@ -1,0 +1,27 @@
+# Nikki's Toolbox for Windows
+
+One Windows app holding 32 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
+
+## Make a new installer
+
+Built and tested on Linux with Node 22. Run these from this folder:
+
+    npm ci
+    npm run apps      # download and build every app (needs access to the private repos)
+    npm run gather    # collect app files, libraries, fonts and icons
+    npm run dist      # dist/Nikkis-Toolbox-Setup.exe
+
+Before `npm run apps`, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Body Compass. Raise `version` in `package.json` for each release. Delete `.src` to pick up newer app code.
+
+## Add an app
+
+Add its card to the toolbox `index.html`, then one line in `scripts/apps.mjs`. If it needs a build step, add that to `scripts/build-apps.mjs`.
+
+## How it works
+
+- `app/main.js`: window, tabs, menus and permissions
+- `app/server.js`: serves each app from disk at its normal web address and passes `/api` calls online
+- `app/ui/`: home screen and tab bar
+- `test/tour.js`: opens every app and takes pictures; `test/online.js`: checks live calls and saved data
+
+The installer and gathered app files are ignored by git because some come from private repos.

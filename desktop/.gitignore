@@ -1,0 +1,15 @@
+# Gathered or generated. Some of it comes from private repos, so it never belongs in this public one.
+.src/
+.vendor-tmp/
+.env*
+node_modules/
+content/
+vendor/
+icons/
+build/
+dist/
+app/apps.json
+app/icon.png
+app/icons/
+app/ui/marks/
+app/ui/fonts/
