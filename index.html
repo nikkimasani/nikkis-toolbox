@@ -85,12 +85,10 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(1.8rem,3.6vw,2.6re
 .visit{font-weight:600}
 
 /* filters */
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.category-select{min-height:46px;max-width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:0 10px;cursor:pointer}
+.category-select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .filter{font:inherit;font-size:14px;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:7px 14px;cursor:pointer}
-.filter .n{color:var(--faint);margin-left:4px}
 .filter:hover{color:var(--ink)}
-.filter[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.filter[aria-pressed="true"] .n{color:inherit;opacity:.65}
 
 /* ---------- project cards (markup shared with the launcher) ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -144,14 +142,19 @@ body.launcher .launch-head{display:flex}
 .launch-head h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:-.04em;line-height:1}
 .launch-head .meta{text-align:right;color:var(--muted);font-size:14px}
 #clock{display:block;font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.launcher-tools{display:none;gap:12px;margin-bottom:24px}
-body.launcher .launcher-tools{display:grid}
+.launcher-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.launcher-tools input,.launcher-tools .recent-shell{display:none}
+body.launcher .launcher-tools input{display:block;min-width:0}
+body.launcher .launcher-tools .recent-shell:not(:empty){display:flex;grid-column:1/-1}
+body.launcher .launcher-tools h2{display:none}
+@media(max-width:480px){.category-select{padding:0 5px}}
+body.launcher .launcher-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
 .launcher-tools input{width:100%;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 15px;font:inherit}
 .recent-shell{display:flex;gap:8px;flex-wrap:wrap}
 .recent-pill{font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;text-decoration:none;color:var(--muted);background:var(--surface)}
 .private-pill{font-size:12px;color:var(--muted);margin-left:6px}
 body.launcher #projects{border-top:0;padding-top:0}
-body.launcher #projects .block-head{display:none}
+
 /* ---------- open-app tabs (both modes) ---------- */
 :root{--barh:calc(54px + env(safe-area-inset-top))}
 @media (max-width:560px){:root{--barh:calc(46px + env(safe-area-inset-top))}}
@@ -281,12 +284,12 @@ body.viewing-app{overflow:hidden}
   </section>
 
   <section class="block" id="projects" aria-labelledby="projectsTitle">
-    <div class="block-head"><h2 id="projectsTitle">All projects</h2></div>
-    <section class="launcher-tools" aria-label="Launcher tools">
-      <input id="appSearchInput" type="search" aria-label="Search apps" placeholder="Search by app, task or former name">
+    <section class="launcher-tools" aria-label="Find apps">
+      <h2 id="projectsTitle">All projects</h2>
+      <input id="appSearchInput" type="search" aria-label="Search apps" placeholder="Search apps">
+      <select class="category-select" id="filters" aria-label="Filter by category"></select>
       <div class="recent-shell" id="recentApps"></div>
     </section>
-    <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
 <div id="empty" hidden role="status">No matching apps. <button type="button" class="filter" id="reset">Clear filters</button></div>
 <main class="grid" aria-label="Projects">
 <a class="card tradelab" href="https://tradehub-sooty.vercel.app/" data-key="1" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 01</span><span class="card-glyph"><img src="/marks/tradelab.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Nikki's TradeLab</div><p class="card-desc">Practice paper trades, size positions and review your profit and loss alongside charts and market news.</p><span class="card-cta">Open TradeLab <span class="arrow">→</span></span></div></a>
@@ -488,7 +491,7 @@ function copyLogo(card,target){
 document.getElementById('reset').addEventListener('click',()=>{
   currentCat='All';
   const input=document.getElementById('appSearchInput');
-  input.value='';applyFilters();input.focus();
+  input.value='';applyFilters();(isLauncher()?input:document.getElementById('filters')).focus();
 });
 
 let currentCat='All';
@@ -501,16 +504,15 @@ function applyFilters(){
     card.classList.toggle('is-hidden',!(okCat&&okTerm));
   });
   document.getElementById('empty').hidden=cards().some(c=>available(c)&&!c.classList.contains('is-hidden'));
-  document.querySelectorAll('#filters .filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===currentCat)));
+  document.getElementById('filters').value=currentCat;
 }
 function renderFilters(){
   const visible=cards().filter(c=>isLauncher()||!c.classList.contains('is-private'));
   const counts={};visible.forEach(c=>{const k=infoFor(c).cat;counts[k]=(counts[k]||0)+1});
   const box=document.getElementById('filters');box.replaceChildren();
   ['All',...CATEGORY_ORDER.filter(c=>counts[c])].forEach(cat=>{
-    const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.cat=cat;
-    b.innerHTML='<span></span><span class="n"></span>';b.firstChild.textContent=cat;b.lastChild.textContent=cat==='All'?visible.length:counts[cat];
-    b.addEventListener('click',()=>{currentCat=cat;applyFilters()});box.append(b);
+    const label=cat==='All'?'All apps':cat==='Data & analytics'?'Analytics':cat;
+    box.add(new Option(label,cat));
   });
   if(!counts[currentCat])currentCat='All';
   applyFilters();
@@ -593,6 +595,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   setInterval(()=>{if(isLauncher())tickClock()},30000);
 
   document.getElementById('modeToggle').addEventListener('click',()=>setMode(!isLauncher(),true));
+  document.getElementById('filters').addEventListener('change',e=>{currentCat=e.target.value;applyFilters()});
   document.getElementById('appSearchInput').addEventListener('input',applyFilters);
   document.getElementById('appHome').addEventListener('click',showHome);
   addEventListener('popstate',e=>{
@@ -614,7 +617,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&viewingApp()){showHome();return}
-    if(!isLauncher()||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
+    if(!isLauncher()||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea,select'))return;
     if(viewingApp())return;
     if(e.key==='/'){e.preventDefault();document.getElementById('appSearchInput').focus();return}
     if(!/^[1-9]$/.test(e.key))return;
