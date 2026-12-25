@@ -1,7 +1,7 @@
 {
   "name": "Nikki's Toolbox",
   "short_name": "Toolbox",
-  "description": "Nikki Masani's apps: a public portfolio with a private launcher",
+  "description": "Nikki Masani's apps: a public portfolio with a personal launcher",
   "start_url": "/?launcher=1",
   "display": "standalone",
   "background_color": "#0b0b10",

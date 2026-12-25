@@ -187,6 +187,23 @@ body.viewing-app{overflow:hidden}
 .app-panel iframe{display:block;border:0;width:1px;min-width:100%;height:1px;min-height:100%}
 @media (max-width:560px){.app-home .app-home-label{display:none}.app-home{padding:0 10px}.app-tab-open{max-width:132px}.app-home,.app-tab-open,.app-pop{height:36px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+.project-item{position:relative;display:flex;min-width:0}
+.project-item>.card{width:100%;min-width:0}
+.project-item:has(.is-hidden),body:not(.launcher) .project-item:has(.is-private){display:none}
+.launcher .project-item.pinned{order:-1}
+.pin{display:none}
+.launcher .pin{position:absolute;right:12px;top:23px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border:0;background:transparent;color:var(--muted);font:24px/1 system-ui;border-radius:50%}
+.pin:hover,.pin[aria-pressed=true]{background:var(--rule);color:var(--ink)}
+.launcher .card-num{margin-right:44px}
+.launcher .card-info-btn{left:76px;top:32px!important}
+.card-glyph img{width:100%;height:100%;border-radius:12px;object-fit:contain}
+.app-tab-glyph img{display:block;width:20px;height:20px;border-radius:5px}
+.feature-art img{display:block;width:clamp(74px,9vw,110px);height:auto;border-radius:23%}
+.feature-art span{z-index:1}
+.recent-shell:empty{display:none}
+#empty{padding:18px 0;color:var(--muted)}
+#empty button{margin-left:8px}
+@media(max-width:440px){.grid{grid-template-columns:minmax(0,1fr)}.launcher-tools input{font-size:16px}}
 </style>
 <style>
 /* Per-app accent colors (one rule per app; add new apps here) */
@@ -238,7 +255,7 @@ body.viewing-app{overflow:hidden}
     <a class="portfolio-only" href="#work">Work</a>
     <a class="portfolio-only hide-sm" href="#about">About</a>
     <a class="portfolio-only hide-sm" href="https://github.com/nikkimasani" target="_blank" rel="noopener">GitHub</a>
-    <button class="mode-btn" id="modeToggle" type="button" title="Switch to Nikki's private app launcher">Launcher</button>
+    <button class="mode-btn" id="modeToggle" type="button" title="Switch to the app launcher">Launcher</button>
   </nav>
 </div></header>
 
@@ -246,7 +263,7 @@ body.viewing-app{overflow:hidden}
   <section class="hero portfolio-only" aria-labelledby="heroName">
     <h1 id="heroName">Nikki Masani</h1>
     <p class="role">Product builder</p>
-    <p class="lede">I design, build, and ship web apps for real problems in my own work and life, from PMP exam prep and stakeholder comms to trading journals and digital planners. <span id="appCountLine">Every one of them is live.</span></p>
+    <p class="lede">I design, build, and ship web apps for real problems in my own work and life, from PMP exam prep and stakeholder comms to trading journals and digital planners. <span id="appCountLine"></span></p>
     <div class="band" aria-label="Every project, one color each">
       <div class="band-row" id="band"></div>
       <div class="band-caption"><span id="bandLabel"></span></div>
@@ -266,45 +283,46 @@ body.viewing-app{overflow:hidden}
   <section class="block" id="projects" aria-labelledby="projectsTitle">
     <div class="block-head"><h2 id="projectsTitle">All projects</h2></div>
     <section class="launcher-tools" aria-label="Launcher tools">
-      <input id="appSearchInput" type="search" placeholder="Search apps, like career, reader, design, sports">
+      <input id="appSearchInput" type="search" aria-label="Search apps" placeholder="Search by app, task or former name">
       <div class="recent-shell" id="recentApps"></div>
     </section>
     <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
+<div id="empty" hidden role="status">No matching apps. <button type="button" class="filter" id="reset">Clear filters</button></div>
 <main class="grid" aria-label="Projects">
-<a class="card tradelab" href="https://tradehub-sooty.vercel.app/" data-key="1" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 01</span><span class="card-glyph">📈</span></div><div class="card-body"><div class="card-name">Nikki's TradeLab</div><p class="card-desc">Charts, position calculator, P&amp;L journal, paper trading, live news, and market classroom — all in one lab.</p><span class="card-cta">Open TradeLab <span class="arrow">→</span></span></div></a>
-<a class="card booknook" href="https://reader-hub-rust.vercel.app" data-key="2" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 02</span><span class="card-glyph">📚</span></div><div class="card-body"><div class="card-name">The Book Nook</div><p class="card-desc">A quiet reading sanctuary with shelves, an EPUB reader, and the shared book club.</p><span class="card-cta">Open Book Nook <span class="arrow">→</span></span></div></a>
-<a class="card pmp" href="https://pmp-dashboard-one.vercel.app" data-key="3" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 03</span><span class="card-glyph">🎓</span></div><div class="card-body"><div class="card-name">PMP Boot Camp</div><p class="card-desc">Study dashboard, quizzes, and flashcards on the road to a first-attempt PMP pass.</p><span class="card-cta">Open Boot Camp <span class="arrow">→</span></span></div></a>
-<a class="card slaterun" href="https://sports-hub-topaz.vercel.app" data-key="4" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 04</span><span class="card-glyph">🏈</span></div><div class="card-body"><div class="card-name">SlateRun Sports Hub</div><p class="card-desc">Sports betting research, slates, and bet tracking with an edge.</p><span class="card-cta">Open SlateRun <span class="arrow">→</span></span></div></a>
-<a class="card craftclub" href="https://dabble-five.vercel.app" data-key="5" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 05</span><span class="card-glyph">🧶</span></div><div class="card-body"><div class="card-name">Dabble</div><p class="card-desc">A guilt-free craft planner with synced projects, stash tracking, ideas, and a gentle “what should I make today?” guide.</p><span class="card-cta">Open Dabble <span class="arrow">→</span></span></div></a>
-<a class="card pmcopilot" href="https://pm-copilot-six.vercel.app" data-key="6" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 06</span><span class="card-glyph">🧭</span></div><div class="card-body"><div class="card-name">PM Copilot</div><p class="card-desc">Stakeholder register, engagement mapping, and an AI comms studio that drafts updates tuned to every audience.</p><span class="card-cta">Open PM Copilot <span class="arrow">→</span></span></div></a>
-<a class="card opendesign" href="http://10.0.0.29:7457" data-key="7" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 07</span><span class="card-glyph">🎨</span></div><div class="card-body"><div class="card-name">Open Design</div><p class="card-desc">AI design studio — prototypes, decks, dashboards, images, and motion graphics generated by coding agents. Runs on the PC; works from any device on home Wi-Fi.</p><span class="card-cta">Open Design Studio <span class="arrow">→</span></span></div></a>
-<a class="card worldmonitor" href="https://www.worldmonitor.app" data-key="8" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 08</span><span class="card-glyph">🌍</span></div><div class="card-body"><div class="card-name">World Monitor</div><p class="card-desc">Real-time global intelligence — live news feeds, a 3D globe with 56 map layers, conflict and market signals.</p><span class="card-cta">Open World Monitor <span class="arrow">→</span></span></div></a>
-<a class="card careerarsenal" href="https://career-arsenal.vercel.app" data-key="9" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 09</span><span class="card-glyph">💼</span></div><div class="card-body"><div class="card-name">Career Arsenal</div><p class="card-desc">Your focused career hub for applications, resume materials, interview preparation, and next-step strategy.</p><span class="card-cta">Open Career Arsenal <span class="arrow">→</span></span></div></a>
-<a class="card drawyourfont" href="https://draw-your-font.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 10</span><span class="card-glyph">✍️</span></div><div class="card-body"><div class="card-name">Draw Your Font</div><p class="card-desc">Turn a photo of your handwriting into a real TTF/WOFF2 font — free, open source, runs entirely in the browser.</p><span class="card-cta">Open Draw Your Font <span class="arrow">→</span></span></div></a>
-<a class="card statvault" href="https://sports-analytics-hub-eight.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 11</span><span class="card-glyph">📊</span></div><div class="card-body"><div class="card-name">StatVault</div><p class="card-desc">Sports analytics hub — live scores, player stats, fantasy tools, Elo/Poisson models, and ESPN-powered leaderboards.</p><span class="card-cta">Open StatVault <span class="arrow">→</span></span></div></a>
-<a class="card bodycompass" href="https://body-compass-nikkimasanis-projects.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 12</span><span class="card-glyph">◉</span></div><div class="card-body"><div class="card-name">Body Compass</div><p class="card-desc">Personalized strength training, body recomposition, health habits, and progress tracking for your home gym.</p><span class="card-cta">Open Body Compass <span class="arrow">→</span></span></div></a>
-<a class="card makeitpretty" href="https://make-it-pretty.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 13</span><span class="card-glyph">✨</span></div><div class="card-body"><div class="card-name">Make It Pretty</div><p class="card-desc">Clean up text, format data, explore tables, read documents, and beautify source code.</p><span class="card-cta">Open Make It Pretty <span class="arrow">→</span></span></div></a>
-<a class="card projectmanager" href="https://nikki-project-manager.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 14</span><span class="card-glyph">✓</span></div><div class="card-body"><div class="card-name">Nikki Project Manager</div><p class="card-desc">A focused Kanban board for projects, tasks, and notes. Works in the browser and lets you export or import a project backup.</p><span class="card-cta">Open Project Manager <span class="arrow">→</span></span></div></a>
-<a class="card ocode" href="https://ocode-web-xi.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 15</span><span class="card-glyph">⌘</span></div><div class="card-body"><div class="card-name">OCode</div><p class="card-desc">A cross-device AI coding workspace for planning, debugging, and building from anywhere.</p><span class="card-cta">Open OCode <span class="arrow">→</span></span></div></a>
-<a class="card picommand" href="https://pi-command-center.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 16</span><span class="card-glyph">🥧</span></div><div class="card-body"><div class="card-name">Pi Command Center</div><p class="card-desc">Visual Raspberry Pi build studio with detailed materials, step-by-step project guides, generated concepts, and saved build progress.</p><span class="card-cta">Open Pi Command Center <span class="arrow">→</span></span></div></a>
-<a class="card hobonichi" href="https://hobonichi-planner.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 17</span><span class="card-glyph">📔</span></div><div class="card-body"><div class="card-name">Hobonichi Planner</div><p class="card-desc">A fully customizable Hobonichi-style digital planner — freehand ink, custom fonts and layouts, stickers, multiple notebooks with covers, and PDF export.</p><span class="card-cta">Open Hobonichi Planner <span class="arrow">→</span></span></div></a>
-<a class="card wtm" href="https://wtm-whats-the-move-cloudflare.pages.dev" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 18</span><span class="card-glyph">📍</span></div><div class="card-body"><div class="card-name">WTM | What’s the Move</div><p class="card-desc">Houston event discovery, smart filters, sports and booking handoffs, plus Nikki’s Social Calendar from the city to the suburbs and Galveston.</p><span class="card-cta">Open WTM <span class="arrow">→</span></span></div></a>
-<a class="card penecho" href="https://penecho-app.vercel.app" data-key="" target="_blank" rel="noopener"><button type="button" class="card-info-btn" aria-label="How to use PenEcho" style="position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--muted);font:600 14px/1 inherit;cursor:pointer;display:grid;place-items:center" onclick="event.preventDefault();event.stopPropagation();alert('PenEcho: a large, handwritten AI canvas.\n\nWrite or sketch, then let AI respond automatically after a short pause, or tap the glowing orb for Answer, Hint, Explain, Continue, or Plot. Also supports lassoing handwriting, typed Markdown/LaTeX, images, cloud saves, history, and PNG export.\n\nHow to use:\n1. Sign in with the emailed link - the canvas stays locked until then.\n2. Select the pencil (Pen) icon in the toolbar - it should highlight.\n3. Write directly on the canvas with your stylus.\n4. One finger pans, pinch to zoom. The Hand icon is for moving the canvas/objects.\n5. Pause briefly after writing, or tap the glowing orb, for AI help.')">ⓘ</button><div class="card-top"><span class="card-num">No. 19</span><span class="card-glyph">🖊️</span></div><div class="card-body"><div class="card-name">PenEcho</div><p class="card-desc">Think with AI on a shared canvas — handwriting, equations, and diagrams recognized and answered right beside your ink.</p><span class="card-cta">Open PenEcho <span class="arrow">→</span></span></div></a>
-<a class="card focusnook" href="https://focus-nook.nikkimasani.workers.dev" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 20</span><span class="card-glyph">🌙</span></div><div class="card-body"><div class="card-name">The Focus Nook</div><p class="card-desc">A calming lofi background for deep work — the ambient playlist, drifting clouds and fireflies, day/night themes, and a focus timer.</p><span class="card-cta">Open Focus Nook <span class="arrow">→</span></span></div></a>
-<a class="card meetingnotes" style="--accent:#d9ff3a;--card-bg:#141410" href="/recapp/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 21</span><span class="card-glyph"><img src="/recapp-icon.png" alt=""></span></div><div class="card-body"><div class="card-name">Recapp</div><p class="card-desc">Record in the room or send a notetaker to Zoom, Meet and Teams — live transcript, summary, action items, insights and AI chat.</p><span class="card-cta">Open Recapp <span class="arrow">→</span></span></div></a>
-<a class="card streamvault" href="https://stream-vault-delta.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 22</span><span class="card-glyph">◉</span></div><div class="card-body"><div class="card-name">Stream Vault</div><p class="card-desc">Live TV, movies, and series from public or authorized Xtream Codes and M3U sources, with casting built in.</p><span class="card-cta">Open Stream Vault <span class="arrow">→</span></span></div></a>
-<a class="card agvisualizer" href="https://agvisualizer.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 23</span><span class="card-glyph">🌸</span></div><div class="card-body"><div class="card-name">AgVisualizer</div><p class="card-desc">A cute isometric office where your AI agents are little characters — watch them work, decorate the floor, hang out with them, and see what needs you.</p><span class="card-cta">Open AgVisualizer <span class="arrow">→</span></span></div></a>
-<a class="card nikkiscloset" href="https://nikkiscloset.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 24</span><span class="card-glyph" aria-hidden="true">V</span></div><div class="card-body"><div class="card-name">Vesti</div><p class="card-desc">Your digital stylist — a look for every day from your own wardrobe, for the weather and your plans. Try it on a model that looks like you, plan the week, and match your inspo.</p><span class="card-cta">Open Vesti <span class="arrow">→</span></span></div></a>
-<a class="card downtowneats" href="https://downtown-eats-nine.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 25</span><span class="card-glyph"><img src="inner-loop-eats-icon-v2.svg" alt=""></span></div><div class="card-body"><div class="card-name">Inner Loop Eats</div><p class="card-desc">Pick where to eat anywhere inside the 610 Loop by mood — live hours, happy hours, a weekly plan, and an isometric city map where little Houstonians walk the streets and the tunnels.</p><span class="card-cta">Open Inner Loop Eats <span class="arrow">→</span></span></div></a>
-<a class="card bayareaeats" href="https://bay-area-eats.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 26</span><span class="card-glyph"><img src="bay-area-eats-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">BAFL</div><p class="card-desc">My Bay Area Food Lovers member hub — all 280+ card partners (restaurants and Living &amp; Wellness), every offer and its fine print, a mood picker and weekly plan, a savings tracker, my card on my phone, and an isometric map of the bay built from real streets and buildings.</p><span class="card-cta">Open BAFL <span class="arrow">→</span></span></div></a>
-<a class="card pluggedin" href="https://plugged-in-six.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 27</span><span class="card-glyph"><img src="plugged-in-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Plugged In</div><p class="card-desc">My morning news briefing — top stories, Houston, tech, money, culture and sports rewritten short and sharp, voiced for the drive to work, with a live wire all day and a level-up word in every story.</p><span class="card-cta">Open Plugged In <span class="arrow">→</span></span></div></a>
-<a class="card stovecard" href="https://stovecard.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 28</span><span class="card-glyph"><img src="stovecard-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Stovecard</div><p class="card-desc">Paste a YouTube cooking video and get one recipe card: every ingredient beside the step that uses it. Scale it, edit it, save it as an image, no rewatching.</p><span class="card-cta">Open Stovecard <span class="arrow">→</span></span></div></a>
-<a class="card vibecoach" href="https://vibe-coach-blond.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 29</span><span class="card-glyph"><img src="vibe-coach-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Vibe Coach</div><p class="card-desc">Your companion for building with AI: sessions with the right model and prompt, guides, a glossary and cheat sheets, project memory and a repo security scan. Works with Claude, ChatGPT and GitHub Copilot, including a Copilot kit for work.</p><span class="card-cta">Open Vibe Coach <span class="arrow">→</span></span></div></a>
-<a class="card whichride" href="https://which-ride-ten.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 30</span><span class="card-glyph"><img src="which-ride-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Which Ride?</div><p class="card-desc">Lyft, Uber, Waymo and Empower side by side for the same trip. Lyft is priced live; tap into the others, type the price, and the cheapest one is flagged.</p><span class="card-cta">Open Which Ride? <span class="arrow">→</span></span></div></a>
-<a class="card tapstudio" href="https://tap-studio-ashy.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 31</span><span class="card-glyph"><img src="tap-studio-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Tap Studio</div><p class="card-desc">Organize your NFC cards and stickers and choose what each tap does: run a Shortcut, open a link, show a checklist, start a timer or log it.</p><span class="card-cta">Open Tap Studio <span class="arrow">→</span></span></div></a>
-<a class="card pocketbook" href="https://pocketbook-seven.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 32</span><span class="card-glyph"><img src="pocketbook-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Pocketbook</div><p class="card-desc">Budgets, accounts and spending in one place, plus a credit score log with plain-language grades. Everything stays on your device.</p><span class="card-cta">Open Pocketbook <span class="arrow">→</span></span></div></a>
-<a class="card gameparlor" href="https://game-parlor-eta.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 33</span><span class="card-glyph"><img src="game-parlor-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">The Game Parlor</div><p class="card-desc">A shelf of classic games that run in the browser: Four in a Row, Reversi, Blackjack, 2048, Minesweeper, Snake and more. Play a bot or hand over the phone.</p><span class="card-cta">Open The Game Parlor <span class="arrow">→</span></span></div></a>
-<a class="card workbench" href="https://workbench-sigma-ruddy.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 34</span><span class="card-glyph"><img src="workbench-icon.svg" alt=""></span></div><div class="card-body"><div class="card-name">Workbench</div><p class="card-desc">Practical AI courses laid out like an online academy: narrated video lessons with transcripts, case studies, practice, graded quizzes and projects. Listen mode, a prompt library, spaced review and synced progress.</p><span class="card-cta">Open Workbench <span class="arrow">→</span></span></div></a>
+<a class="card tradelab" href="https://tradehub-sooty.vercel.app/" data-key="1" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 01</span><span class="card-glyph"><img src="/marks/tradelab.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Nikki's TradeLab</div><p class="card-desc">Practice paper trades, size positions and review your profit and loss alongside charts and market news.</p><span class="card-cta">Open TradeLab <span class="arrow">→</span></span></div></a>
+<a class="card booknook" href="https://reader-hub-rust.vercel.app" data-key="2" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 02</span><span class="card-glyph"><img src="/marks/booknook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">The Book Nook</div><p class="card-desc">Organize your shelves, read EPUBs and discuss your next pick with the book club.</p><span class="card-cta">Open Book Nook <span class="arrow">→</span></span></div></a>
+<a class="card pmp" href="https://pmp-dashboard-one.vercel.app" data-key="3" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 03</span><span class="card-glyph"><img src="/marks/pmp.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">PMP Boot Camp</div><p class="card-desc">Plan your PMP study sessions, practice with quizzes and revisit concepts with flashcards.</p><span class="card-cta">Open Boot Camp <span class="arrow">→</span></span></div></a>
+<a class="card slaterun" href="https://sports-hub-topaz.vercel.app" data-key="4" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 04</span><span class="card-glyph"><img src="/marks/slaterun.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">SlateRun Sports Hub</div><p class="card-desc">Research upcoming games, compare betting slates and track your picks and results.</p><span class="card-cta">Open SlateRun <span class="arrow">→</span></span></div></a>
+<a class="card craftclub" href="https://dabble-five.vercel.app" data-key="5" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 05</span><span class="card-glyph"><img src="/marks/craftclub.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Craft Club</div><p class="card-desc">Find a craft that fits your mood, check your supplies and pick up an unfinished project.</p><span class="card-cta">Open Craft Club <span class="arrow">→</span></span></div></a>
+<a class="card pmcopilot" href="https://pm-copilot-six.vercel.app" data-key="6" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 06</span><span class="card-glyph"><img src="/marks/pmcopilot.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">PM Copilot</div><p class="card-desc">Map stakeholders and draft project updates tailored to each audience with AI.</p><span class="card-cta">Open PM Copilot <span class="arrow">→</span></span></div></a>
+<a class="card opendesign" href="http://10.0.0.29:7457" data-key="7" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 07</span><span class="card-glyph"><img src="/marks/opendesign.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Open Design</div><p class="card-desc">Build prototypes, slide decks and dashboards with coding agents on your home network.</p><span class="card-cta">Open Design Studio <span class="arrow">→</span></span></div></a>
+<a class="card worldmonitor" href="https://www.worldmonitor.app" data-key="8" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 08</span><span class="card-glyph"><img src="/marks/worldmonitor.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">World Monitor</div><p class="card-desc">Explore world news, conflicts and market signals on an interactive globe.</p><span class="card-cta">Open World Monitor <span class="arrow">→</span></span></div></a>
+<a class="card careerarsenal" href="https://career-arsenal.vercel.app" data-key="9" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 09</span><span class="card-glyph"><img src="/marks/careerarsenal.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Career Arsenal</div><p class="card-desc">Find job leads, tailor your resume, track applications and prepare for interviews.</p><span class="card-cta">Open Career Arsenal <span class="arrow">→</span></span></div></a>
+<a class="card drawyourfont" href="https://draw-your-font.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 10</span><span class="card-glyph"><img src="/marks/drawyourfont.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Draw Your Font</div><p class="card-desc">Turn a photo of your handwriting into a downloadable TTF or WOFF2 font.</p><span class="card-cta">Open Draw Your Font <span class="arrow">→</span></span></div></a>
+<a class="card statvault" href="https://sports-analytics-hub-eight.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 11</span><span class="card-glyph"><img src="/marks/statvault.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">StatVault</div><p class="card-desc">Compare player stats, follow scores and use projections to plan a fantasy draft.</p><span class="card-cta">Open StatVault <span class="arrow">→</span></span></div></a>
+<a class="card bodycompass" href="https://body-compass-nikkimasanis-projects.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 12</span><span class="card-glyph"><img src="/marks/bodycompass.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Body Compass</div><p class="card-desc">Plan strength workouts around your equipment and track habits and progress at home.</p><span class="card-cta">Open Body Compass <span class="arrow">→</span></span></div></a>
+<a class="card makeitpretty" href="https://make-it-pretty.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 13</span><span class="card-glyph"><img src="/marks/makeitpretty.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Make It Pretty</div><p class="card-desc">Clean up text, format code and inspect tables and documents in one workspace.</p><span class="card-cta">Open Make It Pretty <span class="arrow">→</span></span></div></a>
+<a class="card projectmanager" href="https://nikki-project-manager.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 14</span><span class="card-glyph"><img src="/marks/projectmanager.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Nikki Project Manager</div><p class="card-desc">Organize tasks on a Kanban board, keep project notes and export a backup.</p><span class="card-cta">Open Project Manager <span class="arrow">→</span></span></div></a>
+<a class="card ocode" href="https://ocode-web-xi.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 15</span><span class="card-glyph"><img src="/marks/ocode.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">OCode</div><p class="card-desc">Plan changes, debug code and work on projects across devices with AI.</p><span class="card-cta">Open OCode <span class="arrow">→</span></span></div></a>
+<a class="card picommand" href="https://pi-command-center.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 16</span><span class="card-glyph"><img src="/marks/picommand.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Pi Lab</div><p class="card-desc">Learn Raspberry Pi basics with guided lessons, parts lists and hands-on builds.</p><span class="card-cta">Open Pi Lab <span class="arrow">→</span></span></div></a>
+<a class="card hobonichi" href="https://hobonichi-planner.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 17</span><span class="card-glyph"><img src="/marks/hobonichi.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Hobonichi Planner</div><p class="card-desc">Write or sketch in digital notebooks, customize pages with stickers and export a PDF.</p><span class="card-cta">Open Hobonichi Planner <span class="arrow">→</span></span></div></a>
+<a class="card wtm" href="https://wtm-whats-the-move-cloudflare.pages.dev" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 18</span><span class="card-glyph"><img src="/marks/wtm.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">WTM | What’s the Move?</div><p class="card-desc">Find Houston concerts, games and local events, then save plans to your social calendar.</p><span class="card-cta">Open WTM <span class="arrow">→</span></span></div></a>
+<a class="card penecho" href="https://penecho-app.vercel.app" data-key="" target="_blank" rel="noopener"><button type="button" class="card-info-btn" aria-label="How to use PenEcho" style="position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--muted);font:600 14px/1 inherit;cursor:pointer;display:grid;place-items:center" onclick="event.preventDefault();event.stopPropagation();alert('PenEcho: a large, handwritten AI canvas.\n\nWrite or sketch, then let AI respond automatically after a short pause, or tap the glowing orb for Answer, Hint, Explain, Continue, or Plot. Also supports lassoing handwriting, typed Markdown/LaTeX, images, cloud saves, history, and PNG export.\n\nHow to use:\n1. Sign in with the emailed link - the canvas stays locked until then.\n2. Select the pencil (Pen) icon in the toolbar - it should highlight.\n3. Write directly on the canvas with your stylus.\n4. One finger pans, pinch to zoom. The Hand icon is for moving the canvas/objects.\n5. Pause briefly after writing, or tap the glowing orb, for AI help.')">ⓘ</button><div class="card-top"><span class="card-num">No. 19</span><span class="card-glyph"><img src="/marks/penecho.png" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">PenEcho</div><p class="card-desc">Sketch a diagram or write an equation and get AI hints and explanations beside your notes.</p><span class="card-cta">Open PenEcho <span class="arrow">→</span></span></div></a>
+<a class="card focusnook" href="https://focus-nook.nikkimasani.workers.dev" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 20</span><span class="card-glyph"><img src="/marks/focusnook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">The Focus Nook</div><p class="card-desc">Set a focus timer and settle in with lo-fi music and a day or night scene.</p><span class="card-cta">Open Focus Nook <span class="arrow">→</span></span></div></a>
+<a class="card meetingnotes" style="--accent:#d9ff3a;--card-bg:#141410" href="/recapp/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 21</span><span class="card-glyph"><img src="/marks/meetingnotes.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Recapp</div><p class="card-desc">Record a meeting or import audio, then review the transcript, summary and action items.</p><span class="card-cta">Open Recapp <span class="arrow">→</span></span></div></a>
+<a class="card streamvault" href="https://stream-vault-delta.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 22</span><span class="card-glyph"><img src="/marks/streamvault.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Stream Vault</div><p class="card-desc">Browse live TV, movies and series from your own M3U or Xtream sources and cast to a screen.</p><span class="card-cta">Open Stream Vault <span class="arrow">→</span></span></div></a>
+<a class="card agvisualizer" href="https://agvisualizer.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 23</span><span class="card-glyph"><img src="/marks/agvisualizer.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">AgVisualizer</div><p class="card-desc">Watch AI agents work in a virtual office and see which tasks need your attention.</p><span class="card-cta">Open AgVisualizer <span class="arrow">→</span></span></div></a>
+<a class="card nikkiscloset" href="https://nikkiscloset.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 24</span><span class="card-glyph"><img src="/marks/nikkiscloset.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Vesti</div><p class="card-desc">Plan outfits from your wardrobe around the weather, your schedule and saved inspiration.</p><span class="card-cta">Open Vesti <span class="arrow">→</span></span></div></a>
+<a class="card downtowneats" href="https://downtown-eats-nine.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 25</span><span class="card-glyph"><img src="/marks/downtowneats.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Inner Loop Eats</div><p class="card-desc">Explore restaurants inside Houston’s 610 Loop, compare happy hours and map out steak nights.</p><span class="card-cta">Open Inner Loop Eats <span class="arrow">→</span></span></div></a>
+<a class="card bayareaeats" href="https://bay-area-eats.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 26</span><span class="card-glyph"><img src="/marks/bayareaeats.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">BAFL</div><p class="card-desc">Check Bay Area Food Lovers partner offers, view both sides of your membership card and track savings.</p><span class="card-cta">Open BAFL <span class="arrow">→</span></span></div></a>
+<a class="card pluggedin" href="https://plugged-in-six.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 27</span><span class="card-glyph"><img src="/marks/pluggedin.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Plugged In</div><p class="card-desc">Read or listen to your morning or drive-home briefing with Houston traffic, news, sports and daily puzzles.</p><span class="card-cta">Open Plugged In <span class="arrow">→</span></span></div></a>
+<a class="card stovecard" href="https://stovecard.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 28</span><span class="card-glyph"><img src="/marks/stovecard.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Stovecard</div><p class="card-desc">Turn a YouTube cooking video into a recipe you can scale, with ingredients beside each step.</p><span class="card-cta">Open Stovecard <span class="arrow">→</span></span></div></a>
+<a class="card vibecoach" href="https://vibe-coach-blond.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 29</span><span class="card-glyph"><img src="/marks/vibecoach.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Vibe Coach</div><p class="card-desc">Get help choosing AI coding tools, writing prompts and reviewing your project with safety checklists.</p><span class="card-cta">Open Vibe Coach <span class="arrow">→</span></span></div></a>
+<a class="card whichride" href="https://which-ride-ten.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 30</span><span class="card-glyph"><img src="/marks/whichride.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Which Ride?</div><p class="card-desc">Compare a Lyft quote with fares you enter from Uber, Waymo and Empower for the same trip.</p><span class="card-cta">Open Which Ride? <span class="arrow">→</span></span></div></a>
+<a class="card tapstudio" href="https://tap-studio-ashy.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 31</span><span class="card-glyph"><img src="/marks/tapstudio.png" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Tap Studio</div><p class="card-desc">Set up NFC tags to open links, run Shortcuts, start timers or bring up checklists.</p><span class="card-cta">Open Tap Studio <span class="arrow">→</span></span></div></a>
+<a class="card pocketbook" href="https://pocketbook-seven.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 32</span><span class="card-glyph"><img src="/marks/pocketbook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Pocketbook</div><p class="card-desc">Review spending, manage budgets and track changes in your credit score over time.</p><span class="card-cta">Open Pocketbook <span class="arrow">→</span></span></div></a>
+<a class="card gameparlor" href="https://game-parlor-eta.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 33</span><span class="card-glyph"><img src="/marks/gameparlor.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">The Game Parlor</div><p class="card-desc">Play quick browser games like Reversi, Four in a Row and 2048 alone or with a friend.</p><span class="card-cta">Open The Game Parlor <span class="arrow">→</span></span></div></a>
+<a class="card workbench" href="https://workbench-sigma-ruddy.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 34</span><span class="card-glyph"><img src="/marks/workbench.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Workbench</div><p class="card-desc">Learn practical AI skills with narrated lessons, case studies, quizzes and hands-on projects.</p><span class="card-cta">Open Workbench <span class="arrow">→</span></span></div></a>
 </main>
   </section>
 
@@ -329,21 +347,21 @@ const PORTFOLIO = {
   pmcopilot:{cat:'Work & PM'}, projectmanager:{cat:'Work & PM'}, meetingnotes:{cat:'Work & PM'},
   careerarsenal:{cat:'Work & PM'}, makeitpretty:{cat:'Work & PM'}, focusnook:{cat:'Work & PM'},
   penecho:{cat:'AI'}, ocode:{cat:'AI'}, agvisualizer:{cat:'AI'},
-  opendesign:{cat:'AI', note:'Runs on my home network'},
+  opendesign:{cat:'AI', private:true, note:'Runs on my home network'},
   tradelab:{cat:'Data & analytics'}, statvault:{cat:'Data & analytics'}, slaterun:{cat:'Data & analytics'}, worldmonitor:{cat:'Data & analytics'},
   pmp:{cat:'Learning'}, vibecoach:{cat:'Learning'}, workbench:{cat:'Learning'}, picommand:{cat:'Learning'},
   hobonichi:{cat:'Creative'}, drawyourfont:{cat:'Creative'}, craftclub:{cat:'Creative'},
   booknook:{cat:'Everyday'}, bodycompass:{cat:'Everyday'}, wtm:{cat:'Everyday'}, nikkiscloset:{cat:'Everyday'}, downtowneats:{cat:'Everyday'}, bayareaeats:{cat:'Everyday'}, pluggedin:{cat:'Everyday'}, stovecard:{cat:'Everyday'}, whichride:{cat:'Everyday'}, tapstudio:{cat:'Everyday'}, pocketbook:{cat:'Everyday'}, gameparlor:{cat:'Everyday'},
   streamvault:{cat:'Everyday', private:true},
 };
-const FEATURED = ['pmcopilot','tradelab','hobonichi'];
+const FEATURED = ['meetingnotes','workbench','downtowneats'];
 const CATEGORY_ORDER = ['Work & PM','AI','Data & analytics','Learning','Creative','Everyday','More'];
 const MODE_KEY = 'toolbox-mode-v1';
 const TOOLBOX_RECENT_KEY = 'toolbox-recent-apps-v1';
 
 function appKey(card){return [...card.classList].find(c=>c!=='card'&&!c.startsWith('is-')&&c!=='flash')||''}
 function infoFor(card){return PORTFOLIO[appKey(card)]||{cat:'More'}}
-function cards(){return [...document.querySelectorAll('main.grid > .card')]}
+function cards(){return [...document.querySelectorAll('main.grid .card')]}
 function nameOf(card){return card.querySelector('.card-name')?.textContent.trim()||'App'}
 function domainOf(href){try{const u=new URL(href);return u.hostname.startsWith('10.')?'':u.host.replace(/^www\./,'')}catch{return''}}
 function isLauncher(){return document.body.classList.contains('launcher')}
@@ -351,9 +369,9 @@ function safeGet(k){try{return localStorage.getItem(k)}catch{return null}}
 function safeSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 
 /* ---------- launcher (private) behavior, carried over from the original toolbox ---------- */
-function readRecentApps(){try{const p=JSON.parse(safeGet(TOOLBOX_RECENT_KEY)||'[]');return Array.isArray(p)?p:[]}catch{return[]}}
+function readRecentApps(){try{const p=JSON.parse(safeGet(TOOLBOX_RECENT_KEY)||'[]');return Array.isArray(p)?p.filter(i=>i&&typeof i.href==='string').slice(0,5):[]}catch{return[]}}
 function writeRecentApp(card){const next=readRecentApps().filter(i=>i.href!==card.href);next.unshift({href:card.href,name:nameOf(card)});safeSet(TOOLBOX_RECENT_KEY,JSON.stringify(next.slice(0,3)));renderRecentApps()}
-function renderRecentApps(){const shell=document.getElementById('recentApps');const recent=readRecentApps();shell.replaceChildren();if(!recent.length){const s=document.createElement('span');s.className='recent-pill';s.textContent='No recent apps yet';shell.append(s);return}recent.forEach(item=>{const card=cards().find(c=>c.href===item.href);const a=document.createElement('a');a.className='recent-pill';a.href=item.href;a.target='_blank';a.rel='noopener';a.textContent='Recent: '+(card?nameOf(card):item.name);shell.append(a)})}
+function renderRecentApps(){const shell=document.getElementById('recentApps');const recent=readRecentApps().filter(i=>i&&cards().some(c=>c.href===i.href&&!pinned.has(appKey(c))));shell.replaceChildren();recent.forEach(item=>{const card=cards().find(c=>c.href===item.href);const a=document.createElement('a');a.className='recent-pill';a.href=item.href;a.target='_blank';a.rel='noopener';a.textContent='Recent: '+(card?nameOf(card):item.name);shell.append(a)})}
 /* ---------- open-app tabs ---------- */
 // Apps open as tabs inside this page. Home keeps them open; the back button returns Home instead of leaving.
 // Cards marked (sign-in, drawing, or touch issues when embedded) and plain-http apps open in a real browser tab.
@@ -365,8 +383,7 @@ function opensOutside(card){return card.dataset.open==='newtab'||!card.href||(ca
 function viewingApp(){return document.body.classList.contains('viewing-app')}
 function openTabIds(){return [...document.querySelectorAll('#appTabs .app-tab')].map(t=>t.dataset.appId)}
 function saveOpenTabs(){try{sessionStorage.setItem(OPEN_TABS_KEY,JSON.stringify(openTabIds()))}catch{}}
-function frameBusy(f){try{return!!f.contentWindow.__appBusy}catch(e){return false}}
-function setActive(appId){   document.querySelectorAll('#appPanels .app-panel').forEach(p=>{const f=p.querySelector('iframe');if(f&&!p.hidden&&p.dataset.appId!==appId)f.dataset.hiddenAt=Date.now()});
+function setActive(appId){
   document.body.classList.toggle('viewing-app',!!appId);
   document.getElementById('appHome').setAttribute('aria-selected',String(!appId));
   document.querySelectorAll('#appTabs .app-tab').forEach(t=>{const on=t.dataset.appId===appId;t.classList.toggle('is-active',on);t.querySelector('.app-tab-open').setAttribute('aria-selected',String(on))});
@@ -374,12 +391,10 @@ function setActive(appId){   document.querySelectorAll('#appPanels .app-panel').
   const pop=document.getElementById('appPop');
   if(!appId){pop.hidden=true;return}
   const card=cardForId(appId);const panel=document.querySelector(`#appPanels .app-panel[data-app-id="${appId}"]`);
-  const old=panel&&panel.querySelector('iframe');if(old&&old.dataset.hiddenAt&&Date.now()-(+old.dataset.hiddenAt)>6e5&&!frameBusy(old)){old.src=freshSrc(card.href);old.dataset.loadedAt=Date.now()}if(old)delete old.dataset.hiddenAt;
   if(panel&&!panel.querySelector('iframe')){const f=document.createElement('iframe');f.src=freshSrc(card.href);f.dataset.loadedAt=Date.now();f.title=nameOf(card);f.setAttribute('allow',FRAME_ALLOW);f.setAttribute('allowfullscreen','');panel.append(f)}
   pop.href=card.href;pop.hidden=false;
   document.querySelector(`#appTabs .app-tab[data-app-id="${appId}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-// open apps with a fresh address so a phone never shows a saved old copy; a tab you left for 10+ minutes reloads when you come back to it, unless the app is busy (recording, importing)
 function freshSrc(href){try{const u=new URL(href,location.href);if(u.origin===location.origin)return href;u.searchParams.set('_tb',Date.now().toString(36));return u.toString()}catch(e){return href}}
 function ensureTab(card){
   const appId=appIdFor(card);
@@ -388,7 +403,7 @@ function ensureTab(card){
   const tab=document.createElement('div');tab.className='app-tab';tab.dataset.appId=appId;
   tab.style.setProperty('--accent',getComputedStyle(card).getPropertyValue('--accent').trim());
   const open=document.createElement('button');open.type='button';open.className='app-tab-open';open.setAttribute('role','tab');open.setAttribute('aria-selected','false');open.title=name;
-  const glyph=document.createElement('span');glyph.className='app-tab-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=card.querySelector('.card-glyph')?.textContent||'';
+  const glyph=document.createElement('span');glyph.className='app-tab-glyph';glyph.setAttribute('aria-hidden','true');copyLogo(card,glyph);
   const label=document.createElement('span');label.className='app-tab-label';label.textContent=name;
   open.append(glyph,label);open.addEventListener('click',()=>goToApp(appId));
   const close=document.createElement('button');close.type='button';close.className='app-tab-close';close.textContent='×';close.setAttribute('aria-label','Close '+name);
@@ -421,21 +436,72 @@ function closeApp(appId){
 }
 function restoreOpenTabs(){
   let ids=[];try{ids=JSON.parse(sessionStorage.getItem(OPEN_TABS_KEY)||'[]')}catch{}
-  if(Array.isArray(ids))ids.forEach(id=>{const c=cardForId(id);if(c&&!opensOutside(c))ensureTab(c)});
+  if(Array.isArray(ids))ids.forEach(id=>{const c=cardForId(id);if(c&&available(c)&&!opensOutside(c))ensureTab(c)});
 }
 function plainClick(e){return e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey}
 function tickClock(){const now=new Date();document.getElementById('clock').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});document.getElementById('date-line').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
 
 /* ---------- filtering ---------- */
+const aliases={
+  craftclub:'dabble hobbies yarn',picommand:'pi command center',
+  meetingnotes:'meeting notes said and done transcription notetaker',
+  downtowneats:'downtown eats food dining tunnels',bayareaeats:'bay area eats wellness',
+  booknook:'reader hub books',nikkiscloset:'nikki closet clothes fashion',
+  pluggedin:'commute podcast morning show evening',wtm:'whats the move events',
+  bodycompass:'fitness gym',pocketbook:'money finance',tradelab:'tradehub',
+  focusnook:'lofi pomodoro',stovecard:'recipes',tapstudio:'stickers'
+};
+const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const available=c=>isLauncher()||!infoFor(c).private;
+const pinKey='toolbox-pins-v1';
+const pinned=new Set((safeGet(pinKey)||'').split(',').filter(Boolean));
+function attachPin(card){
+  const key=appKey(card);
+  const item=document.createElement('div');
+  item.className='project-item';
+  card.before(item);item.append(card);
+  const button=document.createElement('button');
+  button.type='button';button.className='pin';
+  button.setAttribute('aria-label','Favorite '+nameOf(card));
+  function sync(){
+    const on=pinned.has(key);
+    item.classList.toggle('pinned',on);
+    button.setAttribute('aria-pressed',String(on));
+    button.title=on?'Remove from favorites':'Add to favorites';
+    button.textContent=on?'★':'☆';
+  }
+  button.addEventListener('click',()=>{
+    if(pinned.has(key))pinned.delete(key);else pinned.add(key);
+    safeSet(pinKey,[...pinned].join(','));sync();renderRecentApps();
+  });
+  item.append(button);sync();
+  const img=card.querySelector('.card-glyph img');
+  if(!img)return;
+  const fallback=()=>img.replaceWith(nameOf(card).replace(/^The /,'').charAt(0));
+  img.addEventListener('error',fallback,{once:true});
+  if(img.complete&&!img.naturalWidth)fallback();
+}
+function copyLogo(card,target){
+  const logo=card.querySelector('.card-glyph');
+  target.append(...Array.from(logo.childNodes,n=>n.cloneNode(true)));
+}
+document.getElementById('reset').addEventListener('click',()=>{
+  currentCat='All';
+  const input=document.getElementById('appSearchInput');
+  input.value='';applyFilters();input.focus();
+});
+
 let currentCat='All';
 function applyFilters(){
   const term=isLauncher()?(document.getElementById('appSearchInput').value||'').trim().toLowerCase():'';
   cards().forEach(card=>{
     const okCat=currentCat==='All'||infoFor(card).cat===currentCat;
-    const okTerm=!term||card.textContent.toLowerCase().includes(term);
+    const search=normalize([nameOf(card),card.querySelector('.card-desc').textContent,infoFor(card).cat,aliases[appKey(card)]||''].join(' '));
+    const okTerm=normalize(term).split(' ').every(word=>search.includes(word));
     card.classList.toggle('is-hidden',!(okCat&&okTerm));
   });
-  document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===currentCat)));
+  document.getElementById('empty').hidden=cards().some(c=>available(c)&&!c.classList.contains('is-hidden'));
+  document.querySelectorAll('#filters .filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===currentCat)));
 }
 function renderFilters(){
   const visible=cards().filter(c=>isLauncher()||!c.classList.contains('is-private'));
@@ -453,6 +519,7 @@ function renderFilters(){
 /* ---------- portfolio rendering ---------- */
 function enhanceCards(){
   cards().forEach(card=>{
+    attachPin(card);
     const info=infoFor(card);
     card.classList.toggle('is-private',!!info.private);
     card.id='project-'+appKey(card);
@@ -481,16 +548,16 @@ function renderBand(){
     chip.addEventListener('click',e=>{e.preventDefault();currentCat='All';applyFilters();card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1400)});
     band.append(chip);
   });
-    document.getElementById('appCountLine').textContent=`All ${pub.length} of them are live.`;
+    document.getElementById('appCountLine').textContent=`Explore ${pub.length} projects below.`;
 }
 function renderFeatures(){
   const box=document.getElementById('features');box.replaceChildren();
   FEATURED.forEach(key=>{
-    const card=document.querySelector('main.grid > .card.'+key);if(!card)return;
+    const card=document.querySelector('main.grid .card.'+key);if(!card)return;
     const a=document.createElement('a');a.className='feature';a.href=card.href;a.target='_blank';a.rel='noopener';
     a.style.setProperty('--accent',getComputedStyle(card).getPropertyValue('--accent').trim());
     const art=document.createElement('div');art.className='feature-art';art.setAttribute('aria-hidden','true');
-    const g=document.createElement('span');g.textContent=card.querySelector('.card-glyph')?.textContent||'';art.append(g);
+    const g=document.createElement('span');copyLogo(card,g);art.append(g);
     const copy=document.createElement('div');copy.className='feature-copy';
     const h=document.createElement('h3');h.textContent=nameOf(card);
     const p=document.createElement('p');p.textContent=card.querySelector('.card-desc')?.textContent||'';
@@ -506,9 +573,10 @@ function setMode(launcher,persist){
   document.body.classList.toggle('launcher',launcher);
   const btn=document.getElementById('modeToggle');
   btn.textContent=launcher?'Portfolio':'Launcher';
-  btn.title=launcher?'Back to the public portfolio':"Switch to Nikki's private app launcher";
+  btn.title=launcher?'Back to the public portfolio':"Switch to the app launcher";
   document.title=launcher?"Nikki's Toolbox":'Nikki Masani, product builder';
   if(persist)safeSet(MODE_KEY,launcher?'launcher':'portfolio');
+  currentCat='All';document.getElementById('appSearchInput').value='';
   renderFilters();
   if(launcher){tickClock();renderRecentApps()}
   window.scrollTo(0,0);
@@ -547,13 +615,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&viewingApp()){showHome();return}
     if(!isLauncher()||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
-    const card=document.querySelector('.card[data-key="'+e.key+'"]');if(card)openApp(card);
+    if(viewingApp())return;
+    if(e.key==='/'){e.preventDefault();document.getElementById('appSearchInput').focus();return}
+    if(!/^[1-9]$/.test(e.key))return;
+    const card=document.querySelector('.card[data-key="'+e.key+'"]');if(card&&!card.classList.contains('is-hidden'))openApp(card);
   });
   const bar=document.querySelector('.topbar');
   addEventListener('scroll',()=>bar.classList.toggle('scrolled',scrollY>8),{passive:true});
 });
 
-if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__swReloading)return;window.__swReloading=true;window.location.reload()});navigator.serviceWorker.register('/sw.js').then(r=>{r.update().catch(()=>{});if(r.waiting)r.waiting.postMessage({type:'SKIP_WAITING'});r.addEventListener('updatefound',()=>{const i=r.installing;if(!i)return;i.addEventListener('statechange',()=>{if(i.state==='installed'&&navigator.serviceWorker.controller)i.postMessage({type:'SKIP_WAITING'})})})}).catch(()=>{})}
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('/sw.js').then(r=>{r.update().catch(()=>{});if(r.waiting)r.waiting.postMessage({type:'SKIP_WAITING'});r.addEventListener('updatefound',()=>{const i=r.installing;if(!i)return;i.addEventListener('statechange',()=>{if(i.state==='installed'&&navigator.serviceWorker.controller)i.postMessage({type:'SKIP_WAITING'})})})}).catch(()=>{})}
 </script>
 </body>
 </html>
