@@ -1,0 +1,19 @@
+{
+  "build": 20000,
+  "version": "2.0.0",
+  "files": {
+    "180.png": "ce134d6db1f863758bdeb0deefbc8aea944b8b9308725359fb5079f3d216795c",
+    "192.png": "64a7c101b754dcb5cf743921ae45796d5038a2c11dda85e0316b6d30038340f4",
+    "512.png": "1422ed7ee2cead841bca92353a7ac57e76560171d21d0c7cc1e3fe9978cab6b3",
+    "bloom.css": "57c9994cad54a9d6863faec95f69d77fd25c9b183f1505dd65e57d4970b63bdd",
+    "core.js": "3424c9cd1ca2c3b42cb6fab735f3f4fccf705e294de3a2fe1a8e1e53f6dac67e",
+    "garden.js": "a623d681c5c8f3013b39324bc250227c0bdc7af3990ba9c9214228f1e98ba80b",
+    "index.html": "df30a7e2f3a143ee0d5bf868b19214b020d92ca994d0c83546444eb81fbde6e4",
+    "links.js": "56dacccdc2add7251e15a86723f33369305171264d338b2b818f99278a6633a9",
+    "manifest.webmanifest": "4332637c4323c6feac3cffc15dcf8c032b4e3513083eea2aabdd8ab09ef21b4e",
+    "planner.js": "e42fc548b335c03a1050a5edb89fae4ac634327d5a6442a476d56bfe94fd57c8",
+    "start.js": "139cbe5aeea776c69c7f6df9248eb579f438f773e53a4f11db75f8eceb3c2ca7",
+    "sw.js": "3d432c9a7d1ffa176326fe919565842b1e15a47885160b8ebe482d42e38e59a9",
+    "vault.js": "3a6a61ce7a974f9e5cb9ea833925e7922207590c965bf820762d0efebc5634ca"
+  }
+}

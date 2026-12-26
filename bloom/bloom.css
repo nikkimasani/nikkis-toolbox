@@ -1,0 +1,527 @@
+[hidden] {
+  display: none !important;
+}
+body {
+  overflow-wrap: anywhere;
+}
+header strong {
+  flex: none;
+}
+header button,
+nav button {
+  white-space: nowrap;
+}
+header .row {
+  flex: none;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d7c9ff;
+  margin: 18px 0 8px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+small,
+label {
+  line-height: 1.55;
+}
+dialog {
+  max-height: 87dvh;
+}
+button {
+  overflow-wrap: anywhere;
+}
+form label,
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.block,
+label {
+  display: block;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin: 7px 2px;
+}
+details {
+  margin: 10px 0 15px;
+}
+summary {
+  color: #d5c4ff;
+  padding: 8px 0;
+}
+.reorder {
+  margin: 9px 0;
+}
+.reorder .grow {
+  text-align: left;
+}
+.wrap,
+.toolbar {
+  flex-wrap: wrap;
+}
+.toolbar button {
+  background: #232330;
+  color: #d5cce7;
+}
+.toolbar .active {
+  color: #242031;
+  background: #d1c2ff;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.dashboard > div {
+  min-width: 0;
+}
+.dashboard > div > section {
+  height: 100%;
+}
+.span {
+  grid-column: span 2;
+}
+.full {
+  grid-column: 1/-1;
+}
+.dashboard > div:not(.span) .tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.menu {
+  margin-top: 15px;
+  gap: 7px;
+}
+.menu button {
+  text-align: left;
+}
+.calm {
+  background: linear-gradient(125deg, #294241, #343653);
+}
+.calm .row {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.stream {
+  opacity: 0;
+}
+.pouring .stream {
+  animation: pour 0.65s ease-out;
+}
+.pouring ellipse {
+  animation: ripple 0.55s ease-out;
+}
+.moon {
+  position: relative;
+  max-width: 218px;
+  aspect-ratio: 200/115;
+  margin: 20px auto;
+  touch-action: none;
+  cursor: grab;
+}
+.moon svg {
+  overflow: visible;
+  width: 100%;
+}
+.moon input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.moon:focus-within {
+  outline: 2px solid #ffdc92;
+}
+#hours {
+  position: absolute;
+  bottom: 6%;
+  width: 100%;
+  text-align: center;
+  font: 34px Georgia;
+}
+.dashboard .water {
+  display: block;
+}
+.water .glass {
+  height: 208px;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.month button {
+  padding: 5px 0;
+  min-height: 56px;
+}
+.bars {
+  display: flex;
+  align-items: end;
+  height: 68px;
+  gap: 2px;
+  margin: 8px 0 18px;
+}
+.bars span {
+  flex: 1;
+  border-radius: 3px;
+}
+.shelf {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  align-items: end;
+  border-bottom: 8px solid #916047;
+  margin-bottom: 15px;
+}
+.shelf span {
+  writing-mode: vertical-rl;
+  text-align: center;
+  padding: 8px;
+  color: #30243b;
+  max-height: 155px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 4px 4px 0 0;
+  font: 15px Georgia;
+}
+.shelf span:nth-child(odd) {
+  height: 130px;
+}
+.rose {
+  background: linear-gradient(125deg, #342432, #452d44);
+}
+canvas {
+  width: 100%;
+  touch-action: none;
+  border-radius: 10px;
+}
+.memory {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  margin: 8px 0;
+}
+.short {
+  width: auto;
+}
+.board {
+  position: relative;
+  min-height: 310px;
+  height: min(65vw, 550px);
+  background:
+    radial-gradient(#ffffff21 1px, transparent 1.5px) 0 0/17px 17px,
+    #493955;
+  border-radius: 15px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.b1 {
+  background-color: #34554e;
+}
+.b2 {
+  background-color: #20253c;
+}
+.b3 {
+  background-color: #855666;
+}
+.piece {
+  position: absolute;
+  padding: 5px;
+  background: #fff9eb;
+  color: #3c3048;
+  font: clamp(16px, 2.5vw, 32px) Georgia;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0 5px 17px #0004;
+  border-radius: 3px;
+  max-height: 80%;
+  overflow: hidden;
+}
+.piece img {
+  max-height: 260px;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.selected {
+  outline: 3px solid #d6adff;
+  z-index: 1;
+}
+#toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e4dcff;
+  color: #211833;
+  z-index: 22;
+  padding: 12px 18px;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px #0005;
+  width: max-content;
+  max-width: 92%;
+  pointer-events: none;
+}
+#warning:not(:empty) {
+  background: #573342;
+  padding: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.unlock {
+  max-width: 450px;
+  margin: 18vh auto;
+  width: 100%;
+}
+.unlock h1 {
+  margin-bottom: 18px;
+}
+.compact section {
+  padding: 12px;
+}
+.compact .hero {
+  height: 175px;
+}
+.compact .tile {
+  min-height: 85px;
+}
+.compact .tile .between {
+  margin-bottom: 8px;
+}
+.compact .glass {
+  height: 144px;
+}
+.hero svg > circle:first-of-type {
+  animation: glimmer 4s infinite alternate;
+}
+.fall {
+  animation: fall 9s linear infinite;
+}
+.fly {
+  animation: fly 14s ease-in-out infinite alternate;
+}
+.seasonAutumn {
+  filter: sepia(0.16);
+}
+.seasonWinter {
+  filter: hue-rotate(7deg);
+}
+@keyframes glimmer {
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes fall {
+  from {
+    transform: translate(0, -10px);
+  }
+  to {
+    transform: translate(40px, 310px);
+  }
+}
+@keyframes fly {
+  to {
+    transform: translate(170px, 58px) rotate(3deg);
+  }
+}
+@keyframes pour {
+  0%,
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ripple {
+  50% {
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 1080px) {
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard .span {
+    grid-column: 1/-1;
+  }
+  .dashboard .water {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .dashboard .water .row {
+    width: 100%;
+  }
+  .dashboard .water .glass {
+    height: 165px;
+  }
+}
+@media (max-width: 700px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard .tile {
+    min-height: 108px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .toolbar .row {
+    gap: 4px;
+  }
+  main,
+  .dashboard {
+    gap: 12px;
+  }
+  .dashboard .glass {
+    height: 180px;
+  }
+  .hero svg {
+    width: 104%;
+  }
+  .compact .hello {
+    top: 7%;
+  }
+  .hero h1 {
+    font-size: clamp(23px, 6vw, 32px);
+  }
+  .menu button {
+    font-size: 16px;
+  }
+  nav {
+    position: fixed;
+    z-index: 10;
+    bottom: 0;
+    left: 0;
+    background: #161621f7;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #343449;
+  }
+  nav button {
+    flex: 1;
+  }
+  body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  #toast {
+    bottom: 95px;
+  }
+  .heat {
+    grid-auto-columns: 22px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .reorder button {
+    padding: 8px;
+  }
+  .month button {
+    font-size: 13px;
+  }
+  .piece {
+    font-size: 17px;
+  }
+  .shelf span {
+    padding: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+#print {
+  display: none;
+}
+@media print {
+  body {
+    color: #151520;
+    background: white;
+    padding: 0;
+  }
+  body > *:not(#print) {
+    display: none !important;
+  }
+  #print {
+    display: block;
+    white-space: pre-wrap;
+  }
+  #print h2 {
+    break-after: avoid;
+  }
+  #print p {
+    break-inside: avoid;
+  }
+}
+.consistency .heat {
+  max-width: 100%;
+}
+.consistency .heat button {
+  max-height: 23px;
+}
+.connections {
+  margin: 0;
+  background: #242838;
+  border-radius: 15px;
+  padding: 5px 16px;
+  white-space: pre-line;
+}
+.dashboard {
+  grid-auto-flow: row dense;
+}
+.dashboard > div:not(.span) .heat {
+  overflow: auto;
+  grid-auto-columns: 20px;
+}
+.moon {
+  user-select: none;
+}
+.hero .solar {
+  animation: drift 16s ease-in-out alternate infinite;
+}
+@keyframes drift {
+  from {
+    translate: -7px 5px;
+  }
+  to {
+    translate: 7px -4px;
+  }
+}
+.hero svg .plant {
+  transition: opacity 0.3s;
+}
+@media (max-width: 700px) {
+  .hero {
+    height: 206px;
+  }
+  .hero .hello {
+    top: 9%;
+  }
+  .hero .fly {
+    font-size: 32px;
+  }
+  .hero .hello h1 {
+    margin-bottom: 3px;
+  }
+  .toolbar {
+    padding: 0 1px;
+  }
+  .toolbar button {
+    padding: 7px 8px;
+  }
+}
