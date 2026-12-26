@@ -12,7 +12,7 @@ const HOP = new Set(['connection', 'keep-alive', 'proxy-connection', 'transfer-e
 const typeOf = f => MIME[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream'
 const isFile = f => { try { return fs.statSync(f).isFile() } catch { return false } }
 
-module.exports = async function startServer({ apps, contentDir, vendorDir, dataDir, upstream }) {
+module.exports = async function startServer({ apps, contentDir, vendorDir, dataDir, upstream, status }) {
   const bloomDir = require('./bloom-updates')(dataDir, path.join(contentDir, 'bloom'))
   const byHost = new Map(apps.map(a => [a.host, a])), cacheDir = path.join(dataDir, 'saved-media')
   const fonts = JSON.parse(fs.readFileSync(path.join(vendorDir, 'fonts.json'), 'utf8'))
@@ -54,28 +54,33 @@ module.exports = async function startServer({ apps, contentDir, vendorDir, dataD
     const r = enet.request({ method: req.method, url: live(host, req.url), session: session.defaultSession, redirect: 'manual', useSessionCookies: false, cache: 'no-store', referrerPolicy: 'unsafe-url' })
     for (const [k, val] of Object.entries(req.headers)) if (!HOP.has(k) && k !== 'referer' && !k.startsWith('sec-') && !k.startsWith(':')) try { r.setHeader(k, Array.isArray(val) ? val.join(', ') : val) } catch {}
     const headers = h => { const o = {}; for (const [k, val] of Object.entries(h)) if (!['content-encoding', 'content-length', 'transfer-encoding', 'connection'].includes(k.toLowerCase())) o[k] = val; return o }
-    r.on('redirect', (code, _m, to, h) => { if (sent) return; sent = true; const own = live(host, ''); res.writeHead(code, { ...headers(h), location: to.startsWith(own) ? to.slice(own.length) || '/' : to }); res.end(); r.abort() })
-    r.on('response', s => { sent = true; res.writeHead(s.statusCode, headers(s.headers)); s.on('data', d => res.write(d)); s.on('end', () => res.end()); s.on('error', () => res.destroy()) })
-    r.on('error', e => { if (process.env.TOOLBOX_TEST) console.log('FWD', req.url, e.message); if (sent) return res.destroy(); sent = true; onOffline ? onOffline() : text(res, 503, 'application/json', '{"error":"This feature needs an internet connection.","offline":true}') })
+    // A company's block page can answer in the service's place. Say so, instead of handing the app a page it can't read.
+    const blocked = () => { sent = true; status?.failed(host); if (onOffline) onOffline(); else text(res, 503, 'application/json', JSON.stringify({ error: 'Blocked on this network. Try again on a network that allows it.', blocked: true })); try { r.abort() } catch {} }
+    r.on('redirect', (code, _m, to, h) => { if (sent) return; if (status && !status.genuine(host, h)) return blocked(); sent = true; const own = live(host, ''); res.writeHead(code, { ...headers(h), location: to.startsWith(own) ? to.slice(own.length) || '/' : to }); res.end(); r.abort() })
+    r.on('response', s => { if (status && !status.genuine(host, s.headers)) { s.on('data', () => {}); s.on('error', () => {}); return blocked() } sent = true; res.writeHead(s.statusCode, headers(s.headers)); s.on('data', d => res.write(d)); s.on('end', () => res.end()); s.on('error', () => res.destroy()) })
+    r.on('error', e => { if (process.env.TOOLBOX_TEST) console.log('FWD', req.url, e.message); if (sent) return res.destroy(); sent = true; status?.failed(host); onOffline ? onOffline() : text(res, 503, 'application/json', JSON.stringify({ error: status?.known(host) ? status.reason(host) : "This feature can't be reached from this network right now.", offline: true })) })
     res.on('close', () => { if (!res.writableEnded) try { r.abort() } catch {} })
     if (req.method === 'GET' || req.method === 'HEAD') r.end()
     else { r.chunkedEncoding = !req.headers['content-length']; req.on('data', d => r.write(d)); req.on('end', () => r.end()) }
   }
 
-  function fontCss(url) {
+  // Fonts come from the app's own address when it is known, so they reuse a connection that is already trusted.
+  function fontCss(url, from) {
+    const at = byHost.has(from) ? from : 'cdn.jsdelivr.net'
     let css = ''
     for (const fam of new URL(url, 'https://x').searchParams.getAll('family').flatMap(f => f.split('|'))) {
       const [name, spec = ''] = fam.split(':'), faces = fonts[name]; if (!faces) return null
       const wants = new Set(spec.match(/\b[1-9]00\b/g) || ['400'])
       for (const f of faces) if (f.vary || wants.has(String(f.w)) || f.w === 400)
-        css += `@font-face{font-family:'${name}';font-style:${f.st};font-weight:${f.w};${f.vary && /full|standard/.test(f.f) ? 'font-stretch:62% 125%;' : ''}font-display:swap;src:url(https://cdn.jsdelivr.net/toolbox-fonts/${f.f}) format('woff2');unicode-range:${f.sub === 'latin' ? 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD' : 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'}}\n`
+        css += `@font-face{font-family:'${name}';font-style:${f.st};font-weight:${f.w};${f.vary && /full|standard/.test(f.f) ? 'font-stretch:62% 125%;' : ''}font-display:swap;src:url(https://${at}/toolbox-fonts/${f.f}) format('woff2');unicode-range:${f.sub === 'latin' ? 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD' : 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'}}\n`
     }
     return css || null
   }
 
   function cdn(req, res, host, pathname) {
     const open = { 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin', 'cache-control': 'max-age=86400' }
-    if (host === 'fonts.googleapis.com') { const css = fontCss(req.url); if (css) return text(res, 200, 'text/css; charset=utf-8', css, open) }
+    if (host === 'fonts.googleapis.com') { let from = ''; try { from = new URL(req.headers.referer).hostname } catch {}
+      const css = fontCss(req.url, from); if (css) return text(res, 200, 'text/css; charset=utf-8', css, open) }
     const base = path.join(vendorDir, host), f = inside(base, pathname)
     if (f) for (const c of [f, f + '.entry.js']) if (isFile(c)) return sendFile(req, res, c, { type: c.endsWith('.entry.js') ? MIME.js : typeOf(c), extra: open })
     if (req.method !== 'GET') return forward(req, res, host)
@@ -85,12 +90,13 @@ module.exports = async function startServer({ apps, contentDir, vendorDir, dataD
     if (req.headers['user-agent']) r.setHeader('user-agent', req.headers['user-agent'])
     r.on('response', s => { const parts = []; s.on('data', d => parts.push(d)); s.on('end', () => {
       const type = String(s.headers['content-type'] || 'application/octet-stream'), body = Buffer.concat(parts)
+      if (/text\/html/.test(type)) return text(res, 503, 'text/plain', 'Blocked on this network', open) // a block page, never a library
       if (s.statusCode === 200) { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(saved, body); fs.writeFileSync(meta, type) }
       text(res, s.statusCode, type, body, open) }) })
     r.on('error', () => text(res, 503, 'text/plain', 'Needs an internet connection', open)); r.end()
   }
 
-  const offlinePage = name => `<!doctype html><meta charset=utf-8><title>${name}</title><style>:root{color-scheme:light dark}body{font:16px/1.5 'Segoe UI',sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;text-align:center;padding:24px}button{font:inherit;padding:9px 18px;border-radius:8px;border:1px solid #8888;background:transparent;color:inherit;cursor:pointer}</style><h1 style="font-size:22px;margin:0 0 6px">This page needs the internet</h1><p style="margin:0 0 18px;opacity:.75">Check your connection, then try again.</p><div><button onclick="location.reload()">Try again</button></div>`
+  const offlinePage = (name, why) => `<!doctype html><meta charset=utf-8><title>${name}</title><style>:root{color-scheme:light dark}body{font:16px/1.5 'Segoe UI',sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;text-align:center;padding:24px}h1{font-size:22px;margin:0 0 6px}p{margin:0 auto 18px;max-width:44ch;opacity:.8}button{font:inherit;padding:9px 18px;border-radius:8px;border:1px solid #8888;background:transparent;color:inherit;cursor:pointer}</style><h1>${name} can't open this page here</h1><p>${why}</p><div><button onclick="location.reload()">Try again</button></div><script>setInterval(async()=>{try{if((await fetch(location.href,{headers:{accept:'text/html'}})).ok)location.reload()}catch{}},20000)</script>`
 
   function handle(req, res) {
     const host = String(req.headers.host || '').replace(/:\d+$/, ''), app = byHost.get(host)
@@ -98,6 +104,7 @@ module.exports = async function startServer({ apps, contentDir, vendorDir, dataD
     if (!app) return CDN.has(host) ? cdn(req, res, host, pathname) : text(res, 404, 'text/plain', 'Not found')
     if (req.headers['service-worker'] === 'script') return text(res, 200, MIME.js, QUIET_WORKER, { 'service-worker-allowed': '/', 'cache-control': 'no-store' })
     const page = /text\/html/.test(req.headers.accept || '')
+    if (pathname.startsWith('/toolbox-fonts/')) { const f = inside(path.join(vendorDir, 'cdn.jsdelivr.net'), pathname); if (f && isFile(f)) return sendFile(req, res, f, { extra: { 'access-control-allow-origin': '*', 'cache-control': 'max-age=86400' } }) }
     if (pathname.startsWith('/_vercel/')) return text(res, 200, MIME.js, '')
     if (!['GET', 'HEAD'].includes(req.method) || pathname.startsWith('/api/') || pathname === '/api') return forward(req, res, host)
     if (app.key === 'careerarsenal') {
@@ -117,7 +124,7 @@ module.exports = async function startServer({ apps, contentDir, vendorDir, dataD
     for (const c of names) if (isFile(c)) return sendFile(req, res, c, app.next && c.endsWith('.rsc') ? { extra: { vary: 'RSC, Next-Router-State-Tree, Next-Router-Prefetch' } } : {})
     if (app.spa && !path.extname(pathname)) return sendFile(req, res, path.join(base, 'index.html'))
     if (KEEP.test(pathname)) { const c = cachePath(host, req.url); if (isFile(c)) return sendFile(req, res, c); saveCopy(host, req.url) }
-    forward(req, res, host, page ? () => text(res, 503, MIME.html, offlinePage(app.name)) : null)
+    forward(req, res, host, page ? () => text(res, 503, MIME.html, offlinePage(app.name, status?.known(host) ? status.reason(host) : "This page can't be reached from this network right now.")) : null)
   }
 
   const secure = https.createServer({ key: cert.private, cert: cert.cert }, (q, s) => { try { handle(q, s) } catch (e) { console.error(e); s.headersSent ? s.destroy() : text(s, 500, 'text/plain', 'Something went wrong') } })

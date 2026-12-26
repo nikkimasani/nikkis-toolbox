@@ -1,12 +1,12 @@
 // Pretend internet: checks that live features pass through correctly and that saved data survives a restart.
 process.on('unhandledRejection', e => { console.log('FAIL', e); process.exit(1) })
 process.env.TOOLBOX_TEST = '1'; const http = require('http'), { app } = require('electron'); app.commandLine.appendSwitch('disable-gpu')
-const seen = [], srv = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.on('end', () => { console.log('GOT', q.method, q.url, b.length); seen.push({ m: q.method, u: q.url, cookie: q.headers.cookie, origin: q.headers.origin, auth: q.headers.authorization, len: b.length })
+const seen = [], srv = http.createServer((q, s) => { s.setHeader('x-vercel-id', 'test'); s.setHeader('cf-ray', 'test'); let b = ''; q.on('data', d => b += d); q.on('end', () => { console.log('GOT', q.method, q.url, b.length); seen.push({ m: q.method, u: q.url, cookie: q.headers.cookie, origin: q.headers.origin, auth: q.headers.authorization, len: b.length })
   if (q.url.includes('/api/stream')) { s.writeHead(200, { 'content-type': 'text/event-stream' }); s.write('data: 1\n\n'); return setTimeout(() => s.end('data: 2\n\n'), 700) }
   if (q.url.includes('/api/go')) { s.writeHead(302, { location: '/stovecard.vercel.app/api/landed' }); return s.end() }
   if (q.url.includes('.mp3')) { s.writeHead(200, { 'content-type': 'audio/mpeg' }); return s.end(Buffer.alloc(5000, 1)) }
   s.writeHead(q.url.includes('/api/no') ? 401 : 200, { 'content-type': 'application/json', 'set-cookie': ['a=1; Path=/', 'b=2; Path=/; HttpOnly'] }); s.end(JSON.stringify({ got: b.length, u: q.url })) }) })
-srv.listen(0, '127.0.0.1', () => { process.env.TOOLBOX_UPSTREAM = 'http://127.0.0.1:' + srv.address().port
+srv.listen(0, '127.0.0.1', () => { process.env.TOOLBOX_UPSTREAM = 'http://127.0.0.1:' + srv.address().port; process.env.TOOLBOX_CONTROL = process.env.TOOLBOX_UPSTREAM + '/control'
   const T = require('../app/main.js'), wait = ms => new Promise(r => setTimeout(r, ms))
   app.whenReady().then(async () => { while (!T.win) await wait(200); await wait(1000); T.openApp('stovecard'); const wc = T.tabs.get('stovecard').webContents; await wait(2500)
     console.log(await wc.executeJavaScript(`(async()=>{const o={};const had=localStorage.getItem('keep');localStorage.setItem('keep','yes');o.savedFromLastRun=had;

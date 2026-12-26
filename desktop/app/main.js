@@ -1,14 +1,15 @@
 const { app, BrowserWindow, WebContentsView, Menu, ipcMain, session, shell, dialog, nativeTheme, net, clipboard, screen } = require('electron')
 const path = require('path'), fs = require('fs')
-const startServer = require('./server')
+const startServer = require('./server'), connection = require('./connection')
 const apps = require('./apps.json'), byKey = new Map(apps.map(a => [a.key, a])), byHost = new Map(apps.map(a => [a.host, a]))
 const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..')
 if (process.env.TOOLBOX_DATA) app.setPath('userData', process.env.TOOLBOX_DATA)
 else app.setPath('userData', path.join(app.getPath('appData'), 'Nikkis Toolbox'))
 app.setAppUserModelId('com.nikkimasani.toolbox')
 
-const BAR = 48, tabs = new Map(), windows = new Map() // key -> view (tab) or its own window
-let win, active = null, server, web, overlay = false
+const BAR = 48, STRIP = 40, tabs = new Map(), windows = new Map() // key -> view (tab) or its own window
+let win, active = null, server, web, overlay = false, link
+const limited = new Set(), back = new Set(), hushed = new Set() // open apps that lost their live features, got them back, or had the notice closed
 const prefsFile = () => path.join(app.getPath('userData'), 'toolbox.json')
 let prefs = { favorites: [], recent: [], open: [], bounds: null }
 const save = () => { try { fs.writeFileSync(prefsFile(), JSON.stringify(prefs)) } catch {} }
@@ -26,7 +27,10 @@ app.on('window-all-closed', () => app.quit())
 
 async function boot() {
   try { prefs = { ...prefs, ...JSON.parse(fs.readFileSync(prefsFile(), 'utf8')) } } catch {}
-  server = await startServer({ apps, contentDir: path.join(resources, 'content'), vendorDir: path.join(resources, 'vendor'), dataDir: app.getPath('userData'), upstream: process.env.TOOLBOX_UPSTREAM })
+  const upstream = process.env.TOOLBOX_UPSTREAM
+  link = connection({ apps, address: (host, p) => upstream ? `${upstream}/${host}${p}` : `https://${host}${p}`, changed: linkChanged })
+  const status = { genuine: link.genuine, failed: () => link.soon(), known: h => ['offline', 'blocked', 'down'].includes(link.state[h]), reason: link.reason }
+  server = await startServer({ status, apps, contentDir: path.join(resources, 'content'), vendorDir: path.join(resources, 'vendor'), dataDir: app.getPath('userData'), upstream })
   web = session.fromPartition('persist:apps')
   web.setUserAgent(web.getUserAgent().match(/^Mozilla\/5\.0 \([^)]*\)/)[0] + ` AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome.split('.')[0]}.0.0.0 Safari/537.36`) // sites see an ordinary Chrome browser
   const system = await session.defaultSession.resolveProxy('https://example.com').catch(() => 'DIRECT')
@@ -39,7 +43,7 @@ async function boot() {
   const ours = u => byHost.has(hostOf(u))
   web.setPermissionRequestHandler((_c, p, done, d) => done(ALLOW.has(p) && (ours(d.requestingUrl) || p === 'fullscreen')))
   web.setPermissionCheckHandler((_c, p, origin) => ALLOW.has(p) && (ours(origin) || p === 'fullscreen'))
-  buildMenu(); wire()
+  buildMenu(); wire(); link.check()
   const k = wanted(process.argv); if (k) ownWindow(k); else main()
 }
 
@@ -101,29 +105,41 @@ function openApp(key, url) {
   } else if (url) v.webContents.loadURL(url).catch(() => {})
   active = key; place(); state()
 }
+function linkChanged() {
+  for (const a of apps) { const s = link.forApp(a).status, bad = !['ok', 'unknown'].includes(s)
+    if (bad) { limited.add(a.key); back.delete(a.key) } else if (s === 'ok' && limited.delete(a.key)) { hushed.delete(a.key); if (tabs.get(a.key)) back.add(a.key) }
+    const w = windows.get(a.key); if (w && !w.isDestroyed()) w.setTitle(titleOf(a)) }
+  place(); state()
+}
+const titleOf = a => { const s = link.forApp(a).status; return a.name + (s === 'blocked' ? ' (live features blocked on this network)' : s === 'offline' ? ' (offline)' : s === 'down' ? ' (online service not answering)' : '') }
+function notice(key) { // the line shown under the tabs
+  const a = byKey.get(key); if (!a || hushed.has(key)) return null
+  if (back.has(key)) return { status: 'back', name: a.name }
+  const s = link.forApp(a); return ['blocked', 'offline', 'down'].includes(s.status) ? { ...s, name: a.name } : null
+}
 function place() {
   if (!win) return
-  const [w, h] = win.getContentSize()
-  for (const [k, v] of tabs) if (v) { const on = k === active && !overlay; v.setVisible(on); if (on) v.setBounds({ x: 0, y: BAR, width: w, height: Math.max(0, h - BAR) }) }
+  const [w, h] = win.getContentSize(), top = BAR + (active && notice(active) ? STRIP : 0)
+  for (const [k, v] of tabs) if (v) { const on = k === active && !overlay; v.setVisible(on); if (on) v.setBounds({ x: 0, y: top, width: w, height: Math.max(0, h - top) }) }
   const v = tabs.get(active); if (v && !overlay) v.webContents.focus(); else win.webContents.focus()
 }
 function goHome() { active = null; place(); state() }
 function closeTab(key) {
   const order = [...tabs.keys()], i = order.indexOf(key), v = tabs.get(key); if (i < 0) return
-  tabs.delete(key); if (v) { win.contentView.removeChildView(v); v.webContents.close() }
+  tabs.delete(key); back.delete(key); hushed.delete(key); if (v) { win.contentView.removeChildView(v); v.webContents.close() }
   if (active === key) { const next = order[i + 1] || order[i - 1]; if (next) return openApp(next); active = null }
   place(); state()
 }
 function ownWindow(key, url) {
   const a = byKey.get(key), had = windows.get(key); if (had) { had.show(); return had.focus() }
   if (tabs.has(key)) closeTab(key)
-  const w = new BrowserWindow({ width: 1200, height: 840, title: a.name, autoHideMenuBar: true, icon: path.join(__dirname, 'icons', key + '.png'), webPreferences: content(key) })
+  const w = new BrowserWindow({ width: 1200, height: 840, title: titleOf(a), autoHideMenuBar: true, icon: path.join(__dirname, 'icons', key + '.png'), webPreferences: content(key) })
   windows.set(key, w); w.on('closed', () => windows.delete(key)); w.on('page-title-updated', e => e.preventDefault()); look(w.webContents, key); w.loadURL(url || address(a)).catch(() => {})
 }
 function state() {
   if (!win || win.isDestroyed()) return
   const v = tabs.get(active)
-  win.webContents.send('state', { active, tabs: [...tabs].map(([key, x]) => ({ key, loading: !!x && x.webContents.isLoading() })), favorites: prefs.favorites, recent: prefs.recent, online: net.isOnline(), canBack: !!v && v.webContents.navigationHistory.canGoBack() })
+  win.webContents.send('state', { notice: active ? notice(active) : null, link: Object.fromEntries(apps.map(a => [a.key, link.forApp(a).status])), hosts: link.state, checkedAt: link.checkedAt, active, tabs: [...tabs].map(([key, x]) => ({ key, loading: !!x && x.webContents.isLoading() })), favorites: prefs.favorites, recent: prefs.recent, online: net.isOnline(), canBack: !!v && v.webContents.navigationHistory.canGoBack() })
 }
 // Emailed sign-in links open in the normal browser. Copying the link and choosing this finishes the sign-in here instead.
 function signInLink() {
@@ -142,6 +158,10 @@ function wire() {
   ipcMain.handle('start', fromUi(() => { setTimeout(state, 0); return { apps, version: app.getVersion() } }))
   ipcMain.on('open', fromUi(k => openApp(k))); ipcMain.on('show', fromUi(k => k ? openApp(k) : goHome())); ipcMain.on('close', fromUi(closeTab))
   ipcMain.on('back', fromUi(() => { const v = tabs.get(active); if (v) v.webContents.navigationHistory.goBack() })); ipcMain.on('reload', fromUi(() => tabs.get(active)?.webContents.reload()))
+  ipcMain.handle('check', fromUi(async () => { await link.check(); state() }))
+  ipcMain.on('notice', fromUi(what => { if (!active) return; if (what === 'reload') { back.delete(active); tabs.get(active)?.webContents.reload() } else if (back.has(active)) back.delete(active); else hushed.add(active); place(); state() }))
+  ipcMain.on('copy', fromUi(t => clipboard.writeText(String(t).slice(0, 20000))))
+  ipcMain.on('online', fromUi(() => { link.check(); state() }))
   ipcMain.on('overlay', fromUi(on => { overlay = !!on; place() }))
   ipcMain.on('app-menu', fromUi(() => Menu.getApplicationMenu().popup({ window: win })))
   ipcMain.on('menu', fromUi(key => { const a = byKey.get(key); if (!a) return

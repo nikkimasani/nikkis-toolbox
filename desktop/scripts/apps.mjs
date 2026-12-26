@@ -39,3 +39,31 @@ export const APPS = [
   { key: 'streamvault', host: v('stream-vault-delta'), repo: 'stream-vault', dir: 'dist' },
   { key: 'bloom', host: 'bloom.toolbox.invalid', toolbox: true, dir: 'bloom' },
 ]
+
+// What each app does online, and which address it uses. 'self' is the app's own address.
+// Shown in the app when a network blocks that address, and listed on the Connection page.
+const DATA = 'bazjlrualnmbanmhiuau.supabase.co', CLOSET = 'kyswqvjgbgztkqamkmac.supabase.co'
+export const LIVE = {
+  meetingnotes: { self: 'transcripts, summaries and chat' },
+  careerarsenal: { self: 'your applications, resume tailoring and job search', [DATA]: 'sign-in' },
+  pmcopilot: { self: 'AI drafting' },
+  penecho: { self: 'AI hints and your saved canvases', [DATA]: 'sign-in' },
+  ocode: { self: 'the AI chat' },
+  tradelab: { self: 'AI answers', [DATA]: 'sign-in and sync' },
+  statvault: { self: 'scores, stats and odds' },
+  slaterun: { [DATA]: 'sign-in and sync' },
+  pmp: { [DATA]: 'sign-in and sync' },
+  workbench: { [DATA]: 'sign-in and progress sync' },
+  hobonichi: { [DATA]: 'sign-in and sync' },
+  craftclub: { [DATA]: 'sign-in and sync' },
+  booknook: { self: 'Drive sync, summaries and book lookups' },
+  bodycompass: { self: 'food lookup', [DATA]: 'sign-in and sync' },
+  wtm: { self: 'event listings', [DATA]: 'sign-in and saved plans' },
+  nikkiscloset: { self: 'try-on, tagging and product import', [CLOSET]: 'sign-in and sync' },
+  downtowneats: { [DATA]: 'shared votes and plans' },
+  bayareaeats: { self: 'the map and Ask' },
+  pluggedin: { self: 'news, the briefing and traffic' },
+  stovecard: { self: 'making cards from videos' },
+  whichride: { self: 'Lyft prices' },
+  pocketbook: { [DATA]: 'sign-in and sync' },
+}

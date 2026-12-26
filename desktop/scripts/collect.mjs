@@ -1,6 +1,6 @@
 // Copies each app's public files into content/<key> and writes app/apps.json for the shell.
 import fs from 'node:fs'; import path from 'node:path'
-import { APPS, SRC } from './apps.mjs'
+import { APPS, LIVE, SRC } from './apps.mjs'
 const OUT = path.resolve('content'), TOOLBOX = process.env.TOOLBOX_REPO || '..'
 // Server code, notes and project files stay out of the download.
 const DROP = new Set(['node_modules', 'api', 'docs', 'test', 'tests', 'scripts', 'supabase', 'functions', 'tools', 'package.json', 'package-lock.json', 'vercel.json', 'wrangler.jsonc', 'wrangler.toml', 'netlify.toml', 'CNAME'])
@@ -36,7 +36,8 @@ for (const a of APPS) {
   const i = html.indexOf(`class="card ${a.key}"`), card = html.slice(i, html.indexOf('</a>', i))
   const mark = card.match(/\/marks\/([\w.-]+)/)[1]; fs.copyFileSync(path.join(TOOLBOX, 'marks', mark), 'app/ui/marks/' + mark)
   list.push({ key: a.key, host: a.host, name: unesc(card.match(/card-name">(.*?)<\/div>/s)[1]), desc: unesc(card.match(/card-desc">(.*?)<\/p>/s)[1]),
-    cat: cats[a.key] || 'More', mark, accent: (html.match(new RegExp(`\\.card\\.${a.key}\\{--accent:(#\\w+)`)) || [])[1] || '#7a8599', start: a.start || '/', spa: !!a.spa, next: !!a.next, signIn: !!a.signIn })
+    cat: cats[a.key] || 'More', mark, accent: (html.match(new RegExp(`\\.card\\.${a.key}\\{--accent:(#\\w+)`)) || [])[1] || '#7a8599', start: a.start || '/', spa: !!a.spa, next: !!a.next, signIn: !!a.signIn,
+    live: Object.entries(LIVE[a.key] || {}).map(([h, what]) => ({ host: h === 'self' ? a.host : h, what })) })
 }
 fs.writeFileSync('app/apps.json', JSON.stringify(list, null, 1))
 console.log(list.length + ' apps collected')
