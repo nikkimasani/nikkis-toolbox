@@ -415,5 +415,5 @@ function progress() {
  <details><summary>Habit breakdown</summary>${list(counts, ({ h, n, t }) => row(esc(h.name), n + ' / ' + t + ' · ' + streak(h) + ' streak') + meter(n, t))}</details></section>${historyCard()}${tree().replace('<h1>Your forest</h1>', '')}${books()}`;
 }
 function books() {
-  return `<section><h2>Bookshelf</h2><p>${db.books.length} finished · ${db.books.filter((b) => b.finished?.startsWith(day.slice(0, 4))).length} this year</p><div class=shelf>${list(db.books.slice(-9), (b, i) => `<span style="background:${colors[i % 8]}">${esc(b.title)}</span>`)}</div><button onclick="links()">Connect Book Nook</button></section>`;
+  return `<section><h2>Bookshelf</h2>${list(Array.isArray(db.currentBooks)?db.currentBooks:[], b=>row(esc(b.title),num(b.progress,100)+'%')+meter(b.progress,100))}<p>${db.books.length} finished · ${db.books.filter((b) => b.finished?.startsWith(day.slice(0, 4))).length} this year</p><div class=shelf>${list(db.books.slice(-9), (b, i) => `<span style="background:${colors[i % 8]}">${esc(b.title)}</span>`)}</div><button onclick="${db.links.read?'connectedApps()':'connectShelf()'}">${db.links.read?"Manage Book Nook":"Connect Book Nook"}</button></section>`;
 }

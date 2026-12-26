@@ -32,7 +32,7 @@ ${many(plants.length, (i) => {
 }
 function water() {
   let y = 189 - 136 * Math.min(d.water / db.target, 1);
-  return `<section class=water><div class=between><h2>Drink water</h2><small>${d.water} of ${db.target} glasses</small></div>
+  return `<section class=water><div class=between><h2>Drink water</h2>${d.water?'<button onclick="clearBloom(0)">Clear</button>':''}<small>${d.water} of ${db.target} glasses</small></div>
 <svg class="glass" viewBox="0 0 250 220"><defs><linearGradient id=glass><stop stop-color="#defaff" stop-opacity=".5"/><stop offset=".2" stop-color="#defaff" stop-opacity=".06"/><stop offset=".85" stop-color="#defaff" stop-opacity=".16"/><stop offset="1" stop-color="#defaff" stop-opacity=".5"/></linearGradient><linearGradient id=blue x2="0" y2="1"><stop stop-color="#a7e4ff"/><stop offset="1" stop-color="#3786cf"/></linearGradient><clipPath id=cup><path d="M63 33L80 184Q125 199 170 184L187 33Z"/></clipPath></defs><ellipse cx="125" cy="195" rx="64" ry="9" fill="#151c33" opacity=".5"/><g class=stream><path d="M125 0v${y}" stroke="#b7eaff" stroke-width="6" /></g><g clip-path="url(#cup)">${d.water ? `<rect y="${y}" width="250" height="180" fill="url(#blue)"/><ellipse cx="125" cy="${y}" rx="61" ry="7" fill="#c1eeff"/>${many(15, (i) => `<circle cx="${87 + ((i * 31) % 76)}" cy="${y + 8 + ((i * 17) % 120)}" r="${1 + (i % 3)}" fill="#fff9"/>`)}` : ''}</g><path d="M60 32L77 189Q125 206 173 189L190 32Q125 52 60 32Z" fill="url(#glass)" stroke="#cff0ff99" stroke-width="2"/><ellipse cx="125" cy="32" rx="65" ry="9" fill="#c8edff22" stroke="#ddf9ff" stroke-width="2"/><path d="M69 45L77 114" stroke="white" stroke-width="4" opacity=".56"/></svg><div class=row><button aria-label="Remove a glass" onclick="pour(-1)" ${!d.water ? 'disabled' : ''}>−</button><button class=primary onclick="pour(1)">+ Pour a glass</button></div></section>`;
 }
 function tree() {
@@ -193,7 +193,7 @@ function writeHabit(f, i) {
   change();
 }
 function sleep() {
-  return `<section class=sleep><div class=between><h2>Sleep</h2><small>Last night</small></div><div class=moon><svg viewBox="0 0 200 115"><path d="M12 101 A88 88 0 0 1 188 101" fill=none stroke="#ffffff30" stroke-width="8" stroke-linecap=round/><path id=arc d="M12 101 A88 88 0 0 1 188 101" pathLength="16" fill=none stroke="#e4caff" stroke-width="8" stroke-linecap=round/><text id=luna font-size="28" fill="white" text-anchor="middle">☾</text></svg><div id=hours></div><input aria-label="Sleep hours" type=range min=0 max=16 step=.5 value="${d.sleep ?? 8}"></div><small>Drag the moon · Goal ${db.sleepGoal} h</small></section>`;
+  return `<section class=sleep><div class=between><h2>Sleep</h2>${d.sleep!=null?'<button onclick="clearBloom(2)">Clear</button>':''}<small>Last night</small></div><div class=moon><svg viewBox="0 0 200 115"><path d="M12 101 A88 88 0 0 1 188 101" fill=none stroke="#ffffff30" stroke-width="8" stroke-linecap=round/><path id=arc d="M12 101 A88 88 0 0 1 188 101" pathLength="16" fill=none stroke="#e4caff" stroke-width="8" stroke-linecap=round/><text id=luna font-size="28" fill="white" text-anchor="middle">☾</text></svg><div id=hours></div><input aria-label="Sleep hours" type=range min=0 max=16 step=.5 value="${d.sleep ?? 8}"></div><small>Drag the moon · Goal ${db.sleepGoal} h</small></section>`;
 }
 function wireMoon() {
   let m = $('.moon');
@@ -262,7 +262,23 @@ function balance() {
     );
   })}</div></div><button class=wide onclick="wellness()">Wellness check-in</button></section>`;
 }
+function clearBloom(id) {
+  if (id===0 || id===2) {
+    if(!confirm('Clear '+(id===0?'water':'sleep')+' for '+day+'?'))return;
+    if(id===0)d.water=0;
+    else delete d.sleep;
+    sync(id,false);
+  } else {
+    if(!confirm('Clear '+day+' including check-ins, habits, journal text and daily photos? Keep other dates, goals and Book Nook. Connected apps may restore workout or planner data.'))return;
+    db.days[day]={done:[],water:0,skipNook:true};
+  }
+  change();
+  toast('Cleared · Settings → Undo & recovery');
+}
 function home() {
+  if(db.simpleView) return scene()+`<div class="between toolbar"><button onclick="db.simpleView=false;update()">Dashboard</button><button onclick="clearBloom()">Clear day</button></div>
+  <section><h2>Daily log</h2>${list(db.habits.filter(h=>!h.archived && due(h,day)), h=>`<button class="wide" onclick="tick(${h.id})">${d.done.includes(h.id)?'✓ ':''}${esc(h.name)} ${h.id===0?d.water+' glasses':h.id===2?(d.sleep??'–')+' h':''}</button>`)}</section>${db.links.read?books():''}`;
+
   let widgetsByName = {
     Habits: habits,
     Water: water,
@@ -287,7 +303,7 @@ function home() {
   };
   return (
     scene() +
-    `<div class="between toolbar"><div class=row><button onclick="dayMode('low')" class="${d.low ? 'active' : ''}">Low energy</button><button onclick="dayMode('rest')" class="${d.rest ? 'active' : ''}">Rest day</button></div><div class=row><button onclick="gardenShop()" aria-label="Garden shop">${points()} XP</button><button aria-label="Dashboard layout" onclick="layout()">☷</button></div></div>${d.planner || d.focus || d.bodyMinutes ? '<details class=connections><summary>From your apps</summary>' + esc(d.planner) + (d.focus ? '<p>Focus Nook · ' + num(d.focus) + ' minutes</p>' : '') + (d.bodyMinutes ? '<p>Body Compass · ' + num(d.bodyMinutes) + ' minutes</p>' : '') + '</details>' : ''}<div class=dashboard>${list(
+    `<div class="between toolbar" style="flex-wrap:wrap"><div class=row style="flex-wrap:wrap"><button onclick="db.simpleView=true;update()">List view</button><button onclick="dayMode('low')" class="${d.low ? 'active' : ''}">Low energy</button><button onclick="dayMode('rest')" class="${d.rest ? 'active' : ''}">Rest day</button></div><div class=row><button onclick="gardenShop()" aria-label="Garden shop">${points()} XP</button><button aria-label="Dashboard layout" onclick="layout()">☷</button></div></div>${d.planner || d.focus || d.bodyMinutes ? '<details class=connections><summary>From your apps</summary>' + esc(d.planner) + (d.focus ? '<p>Focus Nook · ' + num(d.focus) + ' minutes</p>' : '') + (d.bodyMinutes ? '<p>Body Compass · ' + num(d.bodyMinutes) + ' minutes</p>' : '') + '</details>' : ''}<div class=dashboard>${list(
       db.layout.filter((w) => !db.hidden.includes(w)),
       (w) =>
         '<div class="' +

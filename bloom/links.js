@@ -21,7 +21,7 @@ function launch(k) {
   portalKey = k;
   portal = open(url, '_blank');
 }
-function links() {
+function connectedApps() {
   pop(
     'Connected apps',
     `<p><small>You control each connection. Imported summaries become part of your Bloom backup.</small></p>
@@ -30,7 +30,7 @@ function links() {
         ['work', 'Body Compass', 'Completed workouts and minutes'],
         ['craft', 'Dabble', 'Project counts and hobby progress'],
         ['plan', 'Hobonichi', 'Selected day’s title and written notes'],
-        ['read', 'Book Nook', 'Finished books in this browser’s Toolbox reader'],
+        ['read', 'Book Nook', 'Current progress, finished books and reading days in this Toolbox browser'],
       ],
       ([k, title, desc]) =>
         `<div>${row(title, '')}<small>${desc}</small><button class=wide onclick="toggleLink('${k}')">${db.links[k] ? 'Disconnect' : 'Connect'}</button></div>`,
@@ -47,12 +47,13 @@ ${db.craft ? '<p>Dabble · ' + num(db.craft.finished) + ' finished, ' + num(db.c
 function toggleLink(k) {
   if (db.links[k]) {
     db.links[k] = false;
-    save();
-    links();
+    if(k==='read') db.currentBooks=[];
+    update();
+    connectedApps();
     return;
   }
   if (k !== 'read' && !auth) return login();
-  if (k === 'read' && desktop) return open('https://reader-hub-rust.vercel.app/?bloom=1', '_blank');
+  if (k === 'read') return connectShelf();
   db.links[k] = true;
   save();
   refreshLinks(true);
@@ -63,12 +64,13 @@ function acceptCode(s) {
     if (type === 'BloomBooks') {
       let rows = JSON.parse(s.trim().slice(11));
       if (!Array.isArray(rows)) throw Error();
+      db.hidden = db.hidden.filter(w=>w!=='Reading');
       db.books = rows.map((b) => ({
         title: String(b.title || 'Book').slice(0, 200),
         finished: validDate(b.finished) ? b.finished : '',
       }));
       for (let b of db.books) {
-        if (b.finished && b.finished <= today() && !entry(b.finished).done.includes(4))
+        if (b.finished && b.finished <= today() && !db.days[b.finished]?.skipNook && !entry(b.finished).done.includes(4))
           entry(b.finished).done.push(4);
       }
     } else if (type === 'BloomFocus' && validDate(dateStr) && dateStr <= today() && Number.isFinite(+x)) {
@@ -98,36 +100,88 @@ window.addEventListener('message', (e) => {
     portal = null;
   }
 });
-async function readShelf() {
-  let books = await new Promise((ok, no) => {
-    let r = indexedDB.open('ReadVaultDB');
-    r.onupgradeneeded = () => r.transaction.abort();
-    r.onerror = no;
-    r.onsuccess = () => {
-      let a = [],
-        dbase = r.result,
-        c = dbase.transaction('books').objectStore('books').openCursor();
-      c.onsuccess = () => {
-        let cursor = c.result;
-        if (!cursor) {
-          dbase.close();
-          return ok(a);
-        }
-        let b = cursor.value;
-        if (b.status === 'read' || b.dateFinished)
-          a.push({ title: String(b.title || 'Book'), finished: String(b.dateFinished || '').slice(0, 10) });
-        cursor.continue();
-      };
-      c.onerror = no;
+// Read only catalog metadata. Never create or upgrade the reader database.
+async function nookSnapshot() {
+  const books = await new Promise((resolve, reject) => {
+    const req = indexedDB.open('ReadVaultDB');
+    req.onupgradeneeded = () => req.transaction.abort();
+    req.onerror = req.onblocked = () => reject(Error('Reader unavailable'));
+    req.onsuccess = () => {
+      const db = req.result, rows = [];
+      try {
+        const tx = db.transaction('books');
+        tx.oncomplete = () => resolve(rows);
+        tx.onabort = () => reject(tx.error);
+        const cursor = tx.objectStore('books').openCursor();
+        cursor.onsuccess = () => {
+          const c = cursor.result;
+          if (!c) return;
+          const b = c.value;
+          if (b?.title && !b.generalJournal) {
+            const progress = Math.max(0,Math.min(100,Math.round(+b.progress || 0)));
+            const done = ['read','complete'].includes(b.status) || progress === 100 || (!b.status && !!b.dateFinished);
+            const current = !done && (['current','reading'].includes(b.status) || (progress > 0 && (!b.status || b.status === 'active')));
+            const finished = String(b.dateFinished || '').slice(0,10);
+            rows.push({title:String(b.title),author:String(b.author || ''),progress,done,current,
+              finished:done && /^\d{4}-\d\d-\d\d$/.test(finished) ? finished : ''});
+          }
+          c.continue();
+        };
+      } catch (e) { reject(e); }
+      finally { db.close(); }
     };
   });
-  db.books = books;
-  for (let b of books)
-    if (validDate(b.finished) && b.finished <= today()) {
-      let v = entry(b.finished);
-      if (!v.done.includes(4)) v.done.push(4);
-    }
+  const days = new Set();
+  for (const s of JSON.parse(localStorage.getItem('bn2:sessions') || '[]'))
+    if (s?.seconds > 0 && /^\d{4}-\d\d-\d\d$/.test(s.date)) days.add(s.date);
+  for (const b of books) if (b.finished) days.add(b.finished);
+  return {books, days};
 }
+
+let checkingShelf = false;
+async function connectShelf() {
+  if(checkingShelf || locked)return;
+  checkingShelf = true;
+  const state = db;
+  pop('Book Nook','<p role="status">Checking your Toolbox library…</p>');
+  try {
+    const snapshot=await nookSnapshot();
+    if(locked || db!==state || !modal.open)return;
+    if(!snapshot.books.length) throw Error();
+    db.links.read=true;
+    db.hidden=db.hidden.filter(w=>w!=='Reading');
+    applyShelf(snapshot);
+    change();
+    toast('Book Nook connected · '+db.currentBooks.length+' reading · '+db.books.length+' finished');
+  } catch {
+    if(!locked && db===state && modal.open) pop('Book Nook', `<p>No library found here. Open Book Nook in this same Toolbox and browser, load your books, then retry.</p>
+      <div class=stack><a href="${desktop?'https://reader-hub-rust.vercel.app/':'/reader/'}" target="_blank" rel="noopener">Open Book Nook ↗</a><button onclick="connectShelf()">Retry</button><button onclick="connectedApps()">Connected apps</button></div>`);
+  } finally {checkingShelf=false}
+}
+async function readShelf() {
+  const state = db;
+  const {books,days} = await nookSnapshot();
+  if (locked || state !== db || !db.links.read) return;
+  if (!books.length && db.books.length) throw Error('Empty library');
+  applyShelf({books,days});
+}
+function applyShelf({books,days}){
+  if(!db.nookCardEnabled){
+    db.hidden=db.hidden.filter(w=>w!=='Reading');
+    db.nookCardEnabled=true;
+  }
+  db.books = books.filter(b=>b.done);
+  db.currentBooks = books.filter(b=>b.current);
+  for (const date of days) {
+    if (!validDate(date) || date > today() || db.days[date]?.skipNook) continue;
+    const v = entry(date);
+    if (!v.done.includes(4)) v.done.push(4);
+  }
+}
+window.addEventListener('focus',()=>{if(!locked && db?.links?.read && !modal.open)refreshLinks()});
+window.addEventListener('storage',e=>{
+  if(e.key==='bn2:sessions' && !locked && db?.links?.read && !modal.open) refreshLinks();
+});
 let refreshing = false;
 async function refreshLinks(manual = false) {
   if (locked || refreshing || !Object.values(db.links).some(Boolean)) return;
@@ -138,7 +192,7 @@ async function refreshLinks(manual = false) {
     if (db.links[k])
       try {
         if (k === 'read') {
-          if (!desktop) await readShelf();
+          await readShelf();
           continue;
         }
         if (!auth) {
@@ -200,7 +254,8 @@ async function refreshLinks(manual = false) {
     if (!document.activeElement.matches('textarea,input') && !modal.open) render();
   }
   if (manual) {
-    links();
+    render();
+    connectedApps();
     toast(failed.length ? 'Unavailable · ' + failed.join(', ') : 'Connected apps refreshed');
   }
 }
