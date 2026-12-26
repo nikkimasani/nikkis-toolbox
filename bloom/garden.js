@@ -275,8 +275,19 @@ function clearBloom(id) {
   change();
   toast('Cleared · Settings → Undo & recovery');
 }
+let sharedAgenda=[];
+addEventListener('message',event=>{
+  if(parent===window||event.source!==parent||event.origin!==location.origin||event.data?.type!=='toolbox-agenda'||!Array.isArray(event.data.events))return;
+  sharedAgenda=event.data.events;
+  if(!locked&&page===0&&db&&!modal.open&&!document.activeElement.matches('input,textarea'))render();
+});
+if(window!==parent)parent.postMessage({type:'agenda-ready'},location.origin);
+function agendaSection(){
+  const items=sharedAgenda.filter(e=>e.d===day);
+  return items.length?'<section><h2>Calendar</h2>'+list(items,e=>row(esc(e.t),esc(e.s||'All day')) )+'</section>':'';
+}
 function home() {
-  if(db.simpleView) return scene()+`<div class="between toolbar"><button onclick="db.simpleView=false;update()">Dashboard</button><button onclick="clearBloom()">Clear day</button></div>
+  if(db.simpleView) return scene()+agendaSection()+`<div class="between toolbar"><button onclick="db.simpleView=false;update()">Dashboard</button><button onclick="clearBloom()">Clear day</button></div>
   <section><h2>Daily log</h2>${list(db.habits.filter(h=>!h.archived && due(h,day)), h=>`<button class="wide" onclick="tick(${h.id})">${d.done.includes(h.id)?'✓ ':''}${esc(h.name)} ${h.id===0?d.water+' glasses':h.id===2?(d.sleep??'–')+' h':''}</button>`)}</section>${db.links.read?books():''}`;
 
   let widgetsByName = {
@@ -302,7 +313,7 @@ function home() {
     Breathe: breathCard,
   };
   return (
-    scene() +
+    scene() + agendaSection() +
     `<div class="between toolbar" style="flex-wrap:wrap"><div class=row style="flex-wrap:wrap"><button onclick="db.simpleView=true;update()">List view</button><button onclick="dayMode('low')" class="${d.low ? 'active' : ''}">Low energy</button><button onclick="dayMode('rest')" class="${d.rest ? 'active' : ''}">Rest day</button></div><div class=row><button onclick="gardenShop()" aria-label="Garden shop">${points()} XP</button><button aria-label="Dashboard layout" onclick="layout()">☷</button></div></div>${d.planner || d.focus || d.bodyMinutes ? '<details class=connections><summary>From your apps</summary>' + esc(d.planner) + (d.focus ? '<p>Focus Nook · ' + num(d.focus) + ' minutes</p>' : '') + (d.bodyMinutes ? '<p>Body Compass · ' + num(d.bodyMinutes) + ' minutes</p>' : '') + '</details>' : ''}<div class=dashboard>${list(
       db.layout.filter((w) => !db.hidden.includes(w)),
       (w) =>

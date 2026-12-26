@@ -1,19 +1,19 @@
 {
-  "build": 20100,
-  "version": "2.1.0",
+  "build": 20200,
+  "version": "2.2.0",
   "files": {
     "180.png": "ce134d6db1f863758bdeb0deefbc8aea944b8b9308725359fb5079f3d216795c",
     "192.png": "64a7c101b754dcb5cf743921ae45796d5038a2c11dda85e0316b6d30038340f4",
     "512.png": "1422ed7ee2cead841bca92353a7ac57e76560171d21d0c7cc1e3fe9978cab6b3",
     "bloom.css": "57c9994cad54a9d6863faec95f69d77fd25c9b183f1505dd65e57d4970b63bdd",
-    "core.js": "b7257a31659a59556482df6ec35181db8543d0d9c6b7d0b5f87d66c335c8ac8b",
-    "garden.js": "f289b403134a95f84c1a0221c6ee0b7382044bb4854c1b735e86c99937cfdff7",
+    "core.js": "ecd914b238a1962c22ab1cf618076c3c9ed17fa5338c9c482b460afd8b383e19",
+    "garden.js": "730bb9b9501db1e239f5174dab2ed3ff8be7667b931bde24c68a144087a97fbc",
     "index.html": "df30a7e2f3a143ee0d5bf868b19214b020d92ca994d0c83546444eb81fbde6e4",
     "links.js": "a555556474d68dbf6e7d05b3eaf435c04377687809eddec1aad9a26b4416ab24",
     "manifest.webmanifest": "4332637c4323c6feac3cffc15dcf8c032b4e3513083eea2aabdd8ab09ef21b4e",
     "planner.js": "a9b9cb1794aae0e98ecbeea771e3cee50db083fb41b8da7612508af38acb1f02",
     "start.js": "139cbe5aeea776c69c7f6df9248eb579f438f773e53a4f11db75f8eceb3c2ca7",
-    "sw.js": "480462c51b291cc2a3fe1c66a9f3fea7cbdfd55c023d0307e158db5575d9d932",
+    "sw.js": "18e5bcfe3e119a7051b3c0b5ed3b4731824f03a60d432eac1f5d530eb384ba41",
     "vault.js": "3a6a61ce7a974f9e5cb9ea833925e7922207590c965bf820762d0efebc5634ca"
   }
 }

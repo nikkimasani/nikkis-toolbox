@@ -258,7 +258,7 @@ function settings() {
     `${installHelp()}<form onsubmit="event.preventDefault();preferences(this)">
 <label>Name<input name=person maxlength=24 value="${esc(db.name)}"></label><div class=row><label>Glasses per day<input name=glasses type=number min=1 max=100 required value="${db.target}"></label><label>Sleep goal (h)<input name=hours type=number step=.5 min=1 max=16 required value="${db.sleepGoal}"></label></div>
 <div class=between><label><input type=checkbox name=compact ${db.compact ? 'checked' : ''}> Compact mode</label><button class=primary>Save</button></div></form>
-<div class="stack menu"><button onclick="vaultMenu()">Sync, privacy & backups</button><button onclick="clearBloom()">Clear daily entries</button><button onclick="layout()">Dashboard layout</button><button onclick="gardenShop()">Garden & sounds</button><button onclick="reminders()">Reminders & quiet hours</button><button onclick="connectedApps()">Connected apps</button><button onclick="wellness()">Wellness check-in</button><button onclick="versions()">Undo & recovery</button></div><p><small>Bloom 2.1 · Alt + 1–4 to switch tabs · Alt + ← or → to change dates</small></p>`,
+<div class="stack menu"><button onclick="vaultMenu()">Sync, privacy & backups</button><button onclick="clearBloom()">Clear daily entries</button><button onclick="layout()">Dashboard layout</button><button onclick="gardenShop()">Garden & sounds</button><button onclick="reminders()">Reminders & quiet hours</button><button onclick="connectedApps()">Connected apps</button><button onclick="wellness()">Wellness check-in</button><button onclick="versions()">Undo & recovery</button></div><p><small>Bloom 2.2 · Alt + 1–4 to switch tabs · Alt + ← or → to change dates</small></p>`,
   );
 }
 function preferences(f) {

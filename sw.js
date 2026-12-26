@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v18';
+const CACHE='toolbox-portfolio-v19';
 const marks=[
   "/marks/bloom.svg",
   "/marks/agvisualizer.svg",
@@ -38,7 +38,7 @@ const marks=[
   "/marks/worldmonitor.svg",
   "/marks/wtm.svg"
 ];
-const assets=new Set([...marks,'/manifest.json','/icon-192.svg','/icon-512.svg','/icon-maskable.svg']);
+const assets=new Set([...marks,'/agenda.js','/agenda-worker.js','/ical.min.js','/manifest.json','/icon-192.svg','/icon-512.svg','/icon-maskable.svg']);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.add(new Request('/index.html',{cache:'reload'}));
