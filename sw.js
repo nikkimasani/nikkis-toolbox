@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v17';
+const CACHE='toolbox-portfolio-v18';
 const marks=[
   "/marks/bloom.svg",
   "/marks/agvisualizer.svg",
@@ -7,6 +7,7 @@ const marks=[
   "/marks/booknook.svg",
   "/marks/careerarsenal.svg",
   "/marks/craftclub.svg",
+  "/marks/daybook.svg",
   "/marks/downtowneats.svg",
   "/marks/drawyourfont.svg",
   "/marks/focusnook.svg",

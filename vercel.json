@@ -31,6 +31,14 @@
     {
       "source": "/pipkin/:path*",
       "destination": "https://pipkin-gray.vercel.app/:path*"
+    },
+    {
+      "source": "/daybook/",
+      "destination": "https://daybook-five-amber.vercel.app/"
+    },
+    {
+      "source": "/daybook/:path*",
+      "destination": "https://daybook-five-amber.vercel.app/:path*"
     }
   ],
   "redirects": [
@@ -47,6 +55,11 @@
     {
       "source": "/pipkin",
       "destination": "/pipkin/",
+      "permanent": true
+    },
+    {
+      "source": "/daybook",
+      "destination": "/daybook/",
       "permanent": true
     }
   ]

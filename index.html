@@ -243,6 +243,7 @@ body.viewing-app{overflow:hidden}
 .card.tapstudio{--accent:#007aff}.card.tapstudio .card-glyph{padding:0;overflow:hidden;background:#007aff}.card.tapstudio .card-glyph img{display:block;width:100%;height:100%}
 .card.gameparlor{--accent:#a5452c}.card.gameparlor .card-glyph{padding:0;overflow:hidden;background:#3b2a20}.card.gameparlor .card-glyph img{display:block;width:100%;height:100%}
 .card.pipkin{--accent:#7a5cc0}.card.pipkin .card-glyph{padding:0;overflow:hidden;background:#c6b7e0}.card.pipkin .card-glyph img{display:block;width:100%;height:100%}
+.card.daybook{--accent:#2c5d86}.card.daybook .card-glyph{padding:0;overflow:hidden;background:#122540}.card.daybook .card-glyph img{display:block;width:100%;height:100%}
 .card.pocketbook{--accent:#2f5d46}.card.pocketbook .card-glyph{padding:0;overflow:hidden;background:#2f5d46}.card.pocketbook .card-glyph img{display:block;width:100%;height:100%}
 .card.meetingnotes{--accent:#d9ff3a}.card.meetingnotes .card-glyph{padding:0;overflow:hidden;background:#121210}.card.meetingnotes .card-glyph img{display:block;width:100%;height:100%}
 </style>
@@ -330,6 +331,7 @@ body.viewing-app{overflow:hidden}
 <a class="card workbench" href="https://workbench-sigma-ruddy.vercel.app" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 34</span><span class="card-glyph"><img src="/marks/workbench.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Workbench</div><p class="card-desc">Learn practical AI skills with narrated lessons, case studies, quizzes and hands-on projects.</p><span class="card-cta">Open Workbench <span class="arrow">→</span></span></div></a>
 <a class="card bloom" href="/bloom/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 35</span><span class="card-glyph"><img src="/marks/bloom.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Bloom at Dusk</div><p class="card-desc">Grow a garden with daily habits, wellness check-ins, private journaling and goals.</p><span class="card-cta">Open Bloom at Dusk <span class="arrow">→</span></span></div></a>
 <a class="card pipkin" href="/pipkin/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 36</span><span class="card-glyph"><img src="/marks/pipkin.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Pipkin</div><p class="card-desc">Learn Python in a pixel-art game where the code you type moves the world.</p><span class="card-cta">Open Pipkin <span class="arrow">→</span></span></div></a>
+<a class="card daybook" href="/daybook/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 37</span><span class="card-glyph"><img src="/marks/daybook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Daybook</div><p class="card-desc">Plan your day on a living sea, with habits, goals, focus and a paper planner you can write in.</p><span class="card-cta">Open Daybook <span class="arrow">→</span></span></div></a>
 </main>
   </section>
 
@@ -358,7 +360,7 @@ const PORTFOLIO = {
   tradelab:{cat:'Data & analytics'}, statvault:{cat:'Data & analytics'}, slaterun:{cat:'Data & analytics'}, worldmonitor:{cat:'Data & analytics'},
   pmp:{cat:'Learning'}, vibecoach:{cat:'Learning'}, workbench:{cat:'Learning'}, pipkin:{cat:'Learning'}, picommand:{cat:'Learning'},
   hobonichi:{cat:'Creative'}, drawyourfont:{cat:'Creative'}, craftclub:{cat:'Creative'},
-  bloom:{cat:'Everyday'}, booknook:{cat:'Everyday'}, bodycompass:{cat:'Everyday'}, wtm:{cat:'Everyday'}, nikkiscloset:{cat:'Everyday'}, downtowneats:{cat:'Everyday'}, bayareaeats:{cat:'Everyday'}, pluggedin:{cat:'Everyday'}, stovecard:{cat:'Everyday'}, whichride:{cat:'Everyday'}, tapstudio:{cat:'Everyday'}, pocketbook:{cat:'Everyday'}, gameparlor:{cat:'Everyday'},
+  bloom:{cat:'Everyday'}, daybook:{cat:'Everyday'}, booknook:{cat:'Everyday'}, bodycompass:{cat:'Everyday'}, wtm:{cat:'Everyday'}, nikkiscloset:{cat:'Everyday'}, downtowneats:{cat:'Everyday'}, bayareaeats:{cat:'Everyday'}, pluggedin:{cat:'Everyday'}, stovecard:{cat:'Everyday'}, whichride:{cat:'Everyday'}, tapstudio:{cat:'Everyday'}, pocketbook:{cat:'Everyday'}, gameparlor:{cat:'Everyday'},
   streamvault:{cat:'Everyday', private:true},
 };
 const FEATURED = ['meetingnotes','workbench','downtowneats'];
@@ -456,7 +458,7 @@ const aliases={
   booknook:'reader hub books',nikkiscloset:'nikki closet clothes fashion',
   pluggedin:'commute podcast morning show evening',wtm:'whats the move events',
   bodycompass:'fitness gym',pocketbook:'money finance',tradelab:'tradehub',
-  focusnook:'lofi pomodoro',stovecard:'recipes',tapstudio:'stickers',pipkin:'python coding game'
+  focusnook:'lofi pomodoro',stovecard:'recipes',tapstudio:'stickers',pipkin:'python coding game',daybook:'planner goodnotes calendar habits journal'
 };
 const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const available=c=>isLauncher()||!infoFor(c).private;
