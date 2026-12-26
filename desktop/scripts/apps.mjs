@@ -68,4 +68,5 @@ export const LIVE = {
   stovecard: { self: 'making cards from videos' },
   whichride: { self: 'Lyft prices' },
   pocketbook: { [DATA]: 'sign-in and sync' },
+  daybook: { [DATA]: 'sign-in and sync' },
 }

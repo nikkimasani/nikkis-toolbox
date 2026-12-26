@@ -47,3 +47,7 @@ Adds Pipkin, which runs fully offline. Its lessons, puzzles and Python are all o
 ## 2.3.0
 
 Adds Daybook, the planner. It runs fully offline: entries, handwriting and photos are kept in IndexedDB on the computer. To move a planner in from another device, use Settings, then Download backup there and Restore here.
+
+## 2.4.0
+
+Daybook can sign in and sync with other devices. It still works fully offline and without an account.
