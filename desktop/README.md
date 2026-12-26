@@ -29,3 +29,7 @@ The installer and gathered app files are ignored by git because some come from p
 ## 1.1.0
 
 Bloom at Dusk ships from the adjacent bloom/ folder. Its desktop tab uses a dedicated local origin. To move entries between installations, use Export backup and Restore in Bloom settings. Restoring replaces the destination data.
+
+## Bloom 2.0
+
+Bloom stores its data in IndexedDB under the same desktop origin. The first launch imports the legacy localStorage copy. Automatic updates only affect Bloom’s sandboxed web assets. At startup, the shell checks both production /bloom/release.json manifests and stages matching newer builds for the next launch. It verifies SHA-256 for every allowed file. A failed update leaves the installed copy available. Increase build on both sites and regenerate file hashes for each release. Never include private files in the manifest.
