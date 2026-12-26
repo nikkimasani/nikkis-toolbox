@@ -23,6 +23,14 @@
     {
       "source": "/reader/:path*",
       "destination": "https://reader-hub-rust.vercel.app/:path*"
+    },
+    {
+      "source": "/pipkin/",
+      "destination": "https://pipkin-gray.vercel.app/"
+    },
+    {
+      "source": "/pipkin/:path*",
+      "destination": "https://pipkin-gray.vercel.app/:path*"
     }
   ],
   "redirects": [
@@ -34,6 +42,11 @@
     {
       "source": "/reader",
       "destination": "/reader/",
+      "permanent": true
+    },
+    {
+      "source": "/pipkin",
+      "destination": "/pipkin/",
       "permanent": true
     }
   ]

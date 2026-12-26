@@ -1,6 +1,6 @@
 # Nikki's Toolbox for Windows
 
-One Windows app holding 33 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
+One Windows app holding 34 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
 
 ## Make a new installer
 
@@ -39,3 +39,7 @@ Bloom stores its data in IndexedDB under the same desktop origin. The first laun
 Every app keeps its full online features and says plainly when a network blocks them. `app/connection.js` checks each address and tells apart blocked, offline and not answering. A block page is recognized because it lacks the header that Vercel, Cloudflare and Supabase add to every reply. The shell shows a notice under the tabs, a line on the home screen and a Connection page with a list to copy for IT. It checks again every minute while something is unavailable.
 
 When you add an app that goes online, add it to `LIVE` in `scripts/apps.mjs`.
+
+## 2.2.0
+
+Adds Pipkin, which runs fully offline. Its lessons, puzzles and Python are all on disk.
