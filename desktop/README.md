@@ -1,6 +1,6 @@
 # Nikki's Toolbox for Windows
 
-One Windows app holding 32 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
+One Windows app holding 33 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
 
 ## Make a new installer
 
@@ -25,3 +25,7 @@ Add its card to the toolbox `index.html`, then one line in `scripts/apps.mjs`. I
 - `test/tour.js`: opens every app and takes pictures; `test/online.js`: checks live calls and saved data
 
 The installer and gathered app files are ignored by git because some come from private repos.
+
+## 1.1.0
+
+Bloom at Dusk ships from the adjacent bloom/ folder. Its desktop tab uses a dedicated local origin. To move entries between installations, use Export backup and Restore in Bloom settings. Restoring replaces the destination data.

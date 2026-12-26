@@ -22,7 +22,8 @@ const BEFORE = {
   'body-compass': () => { for (const k of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY']) if (!process.env[k]) throw new Error(`Set ${k} first (see README)`) }
 }
 fs.mkdirSync(SRC, { recursive: true })
-for (const { repo } of APPS) {
+for (const { repo, toolbox } of APPS) {
+  if (toolbox) continue
   if (only.length && !only.includes(repo)) continue
   const d = path.join(SRC, repo); console.log('\n== ' + repo)
   if (!fs.existsSync(path.join(d, '.git'))) execFileSync('git', ['clone', '-q', '--depth', '1', `https://github.com/nikkimasani/${repo}`, d], { stdio: 'inherit' })

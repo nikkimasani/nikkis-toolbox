@@ -12,7 +12,7 @@ fs.mkdirSync('app/ui/marks', { recursive: true })
 const unesc = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()
 const list = []
 for (const a of APPS) {
-  const repo = path.join(SRC, a.repo), dest = path.join(OUT, a.key)
+  const repo = a.toolbox ? TOOLBOX : path.join(SRC, a.repo), dest = path.join(OUT, a.key)
   if (a.next) {
     const n = path.join(repo, '.next')
     fs.cpSync(path.join(n, 'static'), path.join(dest, '_next/static'), { recursive: true })

@@ -37,4 +37,5 @@ export const APPS = [
   { key: 'pocketbook', host: v('pocketbook-seven'), ...root('pocketbook') },
   { key: 'gameparlor', host: v('game-parlor-eta'), ...root('game-parlor') },
   { key: 'streamvault', host: v('stream-vault-delta'), repo: 'stream-vault', dir: 'dist' },
+  { key: 'bloom', host: 'bloom.toolbox.invalid', toolbox: true, dir: 'bloom' },
 ]
