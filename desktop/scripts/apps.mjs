@@ -35,6 +35,7 @@ export const APPS = [
   { key: 'whichride', host: v('which-ride-ten'), ...root('which-ride') },
   { key: 'tapstudio', host: v('tap-studio-ashy'), ...root('Tap-studio', ['ios']) },
   { key: 'pocketbook', host: v('pocketbook-seven'), ...root('pocketbook') },
+  { key: 'daybook', host: v('daybook-five-amber'), repo: 'Daybook', dir: 'public' },
   { key: 'pipkin', host: v('pipkin-gray'), repo: 'pipkin', dir: 'public' },
   { key: 'gameparlor', host: v('game-parlor-eta'), ...root('game-parlor') },
   { key: 'streamvault', host: v('stream-vault-delta'), repo: 'stream-vault', dir: 'dist' },

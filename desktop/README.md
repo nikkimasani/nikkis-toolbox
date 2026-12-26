@@ -1,6 +1,6 @@
 # Nikki's Toolbox for Windows
 
-One Windows app holding 34 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
+One Windows app holding 35 of the toolbox apps, opened as tabs. App files and saved data stay on the computer. Sign-ins, AI and live data go online to each app's usual address.
 
 ## Make a new installer
 
@@ -43,3 +43,7 @@ When you add an app that goes online, add it to `LIVE` in `scripts/apps.mjs`.
 ## 2.2.0
 
 Adds Pipkin, which runs fully offline. Its lessons, puzzles and Python are all on disk.
+
+## 2.3.0
+
+Adds Daybook, the planner. It runs fully offline: entries, handwriting and photos are kept in IndexedDB on the computer. To move a planner in from another device, use Settings, then Download backup there and Restore here.
