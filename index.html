@@ -683,6 +683,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(id&&document.querySelector(`#appTabs .app-tab[data-app-id="${id}"]`))setActive(id);else showHome();
   });
   restoreOpenTabs();
+  // ?open=/reader/ reopens that app's tab, e.g. after an app sent the whole page
+  // to a sign-in because the browser wouldn't allow a new window.
+  const openPath=params.get('open');
+  if(openPath){
+    const target=cards().find(c=>{try{return new URL(c.href,location.href).pathname===openPath}catch{return false}});
+    params.delete('open');history.replaceState(history.state,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);
+    if(target&&available(target)&&!opensOutside(target))openApp(target);
+  }
   cards().forEach(card=>card.addEventListener('click',e=>{
     if(e.target.closest('.card-info-btn')||!plainClick(e))return;
     e.preventDefault();openApp(card);
