@@ -138,9 +138,6 @@
  document.getElementById('calendarHome').onclick=display;
  document.getElementById('calendarTab').onclick=display;
  addEventListener('message',e=>{
-   if(e.origin===location.origin&&e.data?.type==='studio-open'&&['recall','vision','brief','watch','reach','folio','words'].includes(e.data.app)&&Array.from(document.querySelectorAll('.app-panel iframe')).some(f=>f.contentWindow===e.source&&new URL(f.src).pathname==='/studio/')){
-     const card=document.querySelector('.card.'+e.data.app);if(card)openApp(card);return
-   }
    if(e.origin===location.origin&&e.data?.type==='agenda-ready'&&Array.from(document.querySelectorAll('.app-panel iframe')).some(f=>f.contentWindow===e.source))send();
  });
  addEventListener('storage',e=>{if(e.key===key){load();lists.clear();draw();send();refresh()}});
