@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v30';
+const CACHE='toolbox-portfolio-v31';
 const marks=[
   '/reading-room/favicon.svg',
   "/marks/bloom.svg",

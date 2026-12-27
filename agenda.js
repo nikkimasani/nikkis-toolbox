@@ -42,14 +42,14 @@
    for(const panel of document.querySelectorAll('.app-panel')){
      const card=cardForId(panel.dataset.appId),frame=panel.querySelector('iframe');
      if(!card||!frame)continue;
-     const k=appKey(card);
+     const k=appKey(card)==='studio'?'brief':appKey(card);
      if(!['daybook','bloom','brief'].includes(k)||new URL(frame.src).origin!==location.origin)continue;
      frame.contentWindow.postMessage({type:'toolbox-agenda',events:enabled(k)?events:[]},location.origin);
    }
  }
  function button(){
    const panel=document.querySelector('.app-panel:not([hidden])'),card=panel&&cardForId(panel.dataset.appId);
-   document.getElementById('calendarTab').hidden=!(card&&enabled(appKey(card)));
+   document.getElementById('calendarTab').hidden=!(card&&enabled(appKey(card)==='studio'?'brief':appKey(card)));
  }
  function draw(){
    const src=q('#agSources'),list=q('#agList'),start=q('#agDate').value||today();

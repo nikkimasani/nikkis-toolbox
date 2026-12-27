@@ -7,10 +7,10 @@ if(id!=='home')for(const [rel,ext] of [['manifest','.webmanifest'],['icon','.svg
 }
 const color=document.createElement('meta');color.name='theme-color';color.content=app[4];document.head.append(color);
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-if(window===parent)$('header').insertAdjacentHTML('beforebegin','<a style="display:inline-block;margin:12px 4% 0" href="/">‹ Toolbox home</a>');
+if(window===parent&&location.protocol==='https:'&&id==='home')$('header').insertAdjacentHTML('beforebegin','<a style="display:inline-block;margin:12px 4% 0" href="/">‹ Toolbox home</a>');
 document.title=app[1]+' · Nikki’s Toolbox';document.body.style.setProperty('--a',app[4]);
 $('#switch').innerHTML='<option value="" '+(id==='home'?'selected':'')+'>All tools</option>'+apps.map(a=>'<option value="'+a[0]+'" '+(a===app?'selected':'')+'>'+a[1]+'</option>').join('');
-$('#switch').onchange=e=>location.assign(e.target.value?'?app='+e.target.value:'./');
+$('#switch').onchange=e=>location.assign(e.target.value?'?app='+e.target.value:'?app=home');
 let db,data=[],day=today(),tab=0,events=[],timer;
 function toast(s){let a=$('aside');(dialog.open?dialog:document.body).append(a);a.hidden=false;a.textContent=s;clearTimeout(timer);timer=setTimeout(()=>a.hidden=true,4500)}
 const request=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -37,8 +37,8 @@ list=(arr,fn,msg='Nothing here yet.')=>arr.length?arr.map(fn).join(''):'<small>'
 const actions={},forms={},views={};
 views.home=()=>'<div class="tools">'+apps.map(a=>'<a class="tool" href="?app='+a[0]+'" style="--a:'+a[4]+'"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+a[5]+'"/></svg><b>'+html(a[1])+'</b><small>'+html(a[3])+'</small></a>').join('')+'</div>';
 function render(){
- main.innerHTML='<div class="hero"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.3" fill="none"><path d="'+app[5]+'"/></svg><em>Nikki’s Toolbox · '+html(app[2])+'</em><h1>'+app[1]+'</h1><p>'+app[3]+'</p></div>'+views[id]();
- if(id==='vision')ink();if(id==='folio')preview();if(id==='brief')briefText()
+ main.innerHTML=views[id]();
+ if(id==='vision')ink();if(id==='folio')preview();if(id==='brief')briefText();bindStudio()
 }
 function done(msg='Saved'){dialog.close();render();toast(msg)}
 actions.tab=k=>{tab=+k;render()};
@@ -150,7 +150,7 @@ forms.brief=async o=>{await save('brief',o,'brief'+o.date);briefText();toast('Br
 actions.exportBrief=()=>download('Brief-'+$('input[name=date]').value+'.txt',$('#brief').value);
 forms.reply=o=>result('Reply','Hi '+o.name+',\n\nThanks for sending this over. I’ll take a look and follow up with you.\n\nNikki','Draft a concise reply. Do not invent commitments. '+voice()+'\n'+o.message);
 actions.agenda=async()=>{
- if(parent!==window&&location.protocol!=='file:'&&key==='brief'&&document.referrer&&new URL(document.referrer).origin===location.origin){parent.postMessage({type:'agenda-ready'},location.origin);return}
+ if(parent!==window&&location.protocol==='https:'&&key==='brief'&&document.referrer&&new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname==='/'){parent.postMessage({type:'agenda-ready'},location.origin);return}
  let pref=JSON.parse(localStorage.getItem('toolbox.agenda.1')||'{}');events=[];
  if(!pref.off?.includes('brief'))for(let feed of pref.feeds||[]){
  let r=await fetch('/api/agenda',{method:'POST',headers:{'Content-Type':'application/json','X-Toolbox':'agenda'},body:JSON.stringify({op:'read',id:feed.id})});if(!r.ok)throw Error('Reconnect this calendar in Toolbox.');
@@ -218,11 +218,155 @@ forms.site=async o=>{o.photo=o.clear?'':await photo(o.photo)||get('site').photo|
 actions.site=()=>download('index.html',site(get('site').id?get('site'):defaults),'text/html');
 async function start(){
  let open=indexedDB.open('nikki.studio.1',1);open.onupgradeneeded=()=>open.result.createObjectStore('records',{keyPath:'id'});db=await request(open);await refresh();render();
- if(id==='brief'&&location.protocol!=='file:')await actions.agenda();
+ if(id==='brief'&&location.protocol==='https:')await actions.agenda();
  if(id==='watch'){
  let check=async()=>{if(!document.hidden&&!dialog.open&&!document.activeElement.closest('form'))for(let r of items('watch'))if(r.auto&&Date.now()-r.checked>604800000)await actions.check(r.id)};
  check().catch(fail);setInterval(()=>check().catch(fail),3600000)
  }
 }
+// Studio: a single inbox with task-specific workspaces.
+const legacy={...views}, dateLabel=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),jump=(k,label,cls='')=>'<a class="'+cls+'" href="?app='+k+'">'+html(label)+'</a>';
+const byId=k=>apps.find(a=>a[0]===k),icon=k=>'<svg aria-hidden="true" viewBox="0 0 32 32" width="25" height="25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+byId(k)[5]+'"/></svg>';
+const motif=(type='dawn')=>`<svg class="horizon" viewBox="0 0 620 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${type==='night'?'#182348':'#e7b1a3'}"/><stop offset="1" stop-color="${type==='night'?'#9d6c99':'#ffd69e'}"/></linearGradient>
+<pattern id="windows" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="3" height="4" fill="#ffdfae" opacity=".55"/></pattern></defs>
+<path fill="url(#sky)" d="M0 0H620V260H0Z"/><circle cx="420" cy="107" r="69" fill="#ffedbd"/>
+<g stroke="#fff7dd" opacity=".5" fill="none"><circle cx="420" cy="107" r="84"/><circle cx="420" cy="107" r="105"/><path d="M0 93H286M460 76H620M530 64H610M329 125H590"/></g>
+<path fill="#b76d74" d="M0 205Q190 80 360 170T620 100V260H0Z"/>
+<path fill="#765377" d="M0 190Q230 260 380 168Q500 112 620 159V260H0Z"/>
+<path id="city" fill="#33375c" d="M0 240L120 180H220V156H234V178H260V146H279V115L293 105L304 115V190H313V145H344V125H353V80H358V73H373V80H378V176H392V140H410V162H432V119H459V177H472V151H484V94L509 65V178H530V127H549V169H568V143H582V191H620V260H0Z"/>
+<use href="#city" fill="url(#windows)" style="opacity:.48"/><path fill="url(#windows)" d="M280 120H300V170H280ZM356 85H374V178H356ZM487 95H506V172H487ZM435 121H456V175H435ZM532 130H546V174H532Z"/>
+<g fill="none" stroke="#322942" stroke-width="2"><path d="M235 69q9 0 13 7q4 -8 13 -8M263 49q7 0 11 5q4 -6 12 -6M520 37q8 0 11 6q6 -7 11 -6"/></g>
+<path fill="#19243f" d="M0 168Q180 126 335 204Q494 245 620 173V260H0Z"/><path stroke="#f6c99e" stroke-width="2" fill="none" d="M190 260Q272 198 412 228T620 210M337 260Q428 224 520 243T620 224"/></svg>`;
+let scene=document.body;scene.dataset.space=id;
+const backLink=id==='home'?'':'<a class="crumb" href="?app=home">‹ Studio</a>';
+$('header').insertAdjacentHTML('afterbegin',backLink);
+$('#switch').setAttribute('aria-label','Open another workspace');
+const remaining=p=>[0,1,2].filter(i=>p['task'+i]&&!p['done'+i]);
+const lead=(label,title,action='')=>'<div class="lead"><div><em>'+html(label)+'</em><h1>'+html(title)+'</h1></div>'+action+'</div>';
+const taskLine=(p,i)=>'<button type="button" class="todo '+(p['done'+i]?'finished':'')+'" data-act="tick" data-key="'+i+'"><span>'+(p['done'+i]?'✓':'')+'</span>'+html(p['task'+i])+'</button>';
+actions.tick=async k=>{let p=plan(today());p['done'+k]=p['done'+k]?'':'on';await save('plan',p,'plan'+today());render()};
+const toolbox=[['brief','Listen to my day'],['vision','Plan my next step'],['recall','Find a note'],['words','Write something'],['watch','Check for changes'],['reach','Follow up'],['folio','Design my site']];
+views.home=()=>{
+ let p=plan(today()),open=remaining(p),all=[0,1,2].filter(i=>p['task'+i]),recent=items('note').concat(items('draft')).sort((a,b)=>b.time-a.time).slice(0,3),h=new Date().getHours();
+ return '<div class="skyline">'+motif(h>=18||h<6?'night':'dawn')+'<div><em>'+dateLabel(today())+'</em><h1>Good '+(h<12?'morning':h<18?'afternoon':'evening')+',<br>Nikki.</h1>'+jump('brief','Open my brief ↗','btn')+'</div></div>'+
+ '<form class="inbox" data-form="quick"><span>＋</span><input name="text" aria-label="Quick capture" placeholder="What’s on your mind?" required maxlength="1500"><select name="kind" aria-label="Save as"><option value="note">Note</option><option value="task">Today</option><option value="draft">Draft</option></select><button>Save</button></form>'+
+ '<div class="desk"><div>'+row('<h2>Today’s three</h2>'+jump('vision',all.length?'Plan day ↗':'Open planner ↗'))+
+ (all.length?'<progress max="'+all.length+'" value="'+(all.length-open.length)+'"></progress>'+all.map(i=>taskLine(p,i)).join(''):'<p>Choose one small thing you can finish today.</p>'+button('Add my first task','focusTask'))+
+ (due().length?line(jump('reach','Follow up with '+due().map(x=>x.name).join(', ')+' ↗')):'')+
+ (recent.length?'<h3>Pick up where you left off</h3>'+recent.map(x=>line(button(x.title.slice(0,62),x.type==='draft'?'continueDraft':'read',x.id))).join(''):'')+
+ '</div><div><h2>Workspaces</h2><div class="shelf">'+toolbox.map(([k,t])=>'<a href="?app='+k+'" style="--tone:'+byId(k)[4]+'">'+icon(k)+'<span>'+t+'<small>'+byId(k)[1]+'</small></span>↗</a>').join('')+'</div></div></div>'
+};
+actions.focusTask=()=>{$('.inbox select').value='task';$('.inbox input').focus()};
+forms.quick=async(o,k,f)=>{let s=o.text.trim();if(!s)throw Error('Enter something to keep.');
+ if(o.kind==='task'){let p=plan(today()),i=[0,1,2].find(i=>!p['task'+i]);if(i===undefined)throw Error('Your day is full. Open the planner to swap a step.');p['task'+i]=s;await save('plan',p,'plan'+today())}
+ else await save(o.kind,{title:s.slice(0,55),body:s,tags:'Studio'});
+ done(o.kind==='task'?'Added to today':o.kind==='note'?'Saved in Recall':'Saved in In My Words')
+};
+function libraryNote(x){return '<div class="paper"><em>'+html(x.tags||'Note')+'</em><h3>'+html(x.title)+'</h3><p>'+html(x.body.slice(0,135))+'</p>'+row(button('Read','read',x.id)+button('Write from this','continueDraft',x.id)+button('Edit','editNote',x.id)+remove(x.id))+'</div>'}
+views.recall=()=>'<div class="research">'+lead('Personal archive','Recall',button('+ New note','newNote','',''))+
+ '<form data-form="search" class="finder"><input type="search" name="q" required aria-label="Search notes" placeholder="Search a topic or ask a question…"><button>Search</button></form><div id="matches"></div></div>'+
+ row(tabs('Sources','Import','Connections')+button('Import files','importBox'))+
+ (tab===2?legacy.recall().split('</nav>')[1]:tab===1?legacy.recall().split('</nav>')[1]:'<div class="archive">'+(items('note').length?items('note').map(libraryNote).join(''):'<button class="drop" data-act="importBox"><span>⇩</span>Drop a document or browse files<small>PDF, Word, Excel, Markdown and plain text</small></button>')+'</div>');
+actions.newNote=()=>show('<h2>Capture a thought</h2>'+noteForm());
+actions.importBox=()=>show('<h2>Add to your library</h2>'+form('import',field('Select one or more documents','files','','file','multiple required accept=".txt,.md,.csv,.json,.docx,.xlsx,.pdf,.vtt,.srt"'),'Import'));
+if(id==='recall'){
+ document.addEventListener('dragover',e=>{e.preventDefault();scene.classList.add('dragging')});
+ document.addEventListener('dragleave',()=>scene.classList.remove('dragging'));
+ document.addEventListener('drop',async e=>{e.preventDefault();scene.classList.remove('dragging');let files=[...e.dataTransfer.files];if(!files.length||files.some(f=>!/[.](pdf|txt|md|csv|json|docx|xlsx|vtt|srt)$/i.test(f.name)))return toast('Choose supported document files.');try{await forms.import({},'',{elements:{files:{files}}})}catch(err){fail(err)}})
+}
+actions.continueDraft=k=>{location.assign('?app=words&from='+encodeURIComponent(k))};
+const originDraft=get(new URLSearchParams(location.search).get('from'));
+views.words=()=>lead('Writing desk','In My Words',button('My voices','tab',1))+
+ tabs('Write','Voice profiles','Draft drawer')+(tab===1?legacy.words().split('</nav>')[1]:tab===2?'<div class="archive">'+list(items('draft'),r=>'<div class="paper"><h3>'+html(r.title)+'</h3>'+copy(r.body.slice(0,130))+row(button('Continue','continueDraft',r.id)+button('Read','draft',r.id)+remove(r.id))+'</div>','Your saved drafts will appear here.')+'</div>':
+ '<div class="editor"><form data-form="compose"><div class="row">'+select('Writing as','voice',[['','Everyday'],...items('voice').map(r=>[r.id,r.name])])+select('Create','format',['LinkedIn','Reel script','Email','Carousel','Stories','Bio','Full content pack'].map(t=>[t,t]))+'</div>'+
+ '<textarea name="idea" aria-label="Writing canvas" placeholder="Start with a messy thought…" required>'+html(originDraft.body||'')+'</textarea><div class="row"><small id="counter"></small>'+button('Keep draft','keep')+'</div>'+
+ field('What should the reader remember?','lesson','','text','placeholder="Optional takeaway"')+field('How should it end?','call','','text','placeholder="Optional next step"')+'<button>Shape my draft ↗</button></form></div>');
+actions.keep=async()=>{let s=$('[name=idea]').value;if(!s.trim())throw Error('Write a few words first.');await save('draft',{title:s.trim().slice(0,52),body:s},originDraft.type==='draft'?originDraft.id:uid());toast('Saved to the draft drawer')};
+const oldCompose=forms.compose;
+forms.compose=o=>{if(o.lesson.trim())return oldCompose(o);let r=get(o.voice),s=o.idea.trim(),chunks=s.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+ let text={'Email':'Hi,\n\n'+s+'\n\nBest,\nNikki','Carousel':chunks.map((l,i)=>String(i+1).padStart(2,'0')+'  '+l).join('\n\n'),'Stories':chunks.map((l,i)=>'Frame '+(i+1)+'\n'+l).join('\n\n'),'Reel script':chunks.map((l,i)=>'Scene '+(i+1)+' / '+l).join('\n')}[o.format]||s;
+ if(o.format==='Full content pack')return oldCompose({...o,lesson:chunks.length>1?chunks.pop():'',idea:chunks.join(' ')});
+ result(o.format,text+(o.call?'\n\n'+o.call:''),'Produce a '+o.format+' draft with only these facts. '+(r.rules||'')+'\nExamples: '+(r.samples||'')+'\nIdea: '+s+'\n'+o.call);$('article').insertAdjacentHTML('beforeend',button('Save edited draft','saveDraft'))
+};
+
+const starters=[
+ ['Read more','Choose the next book\nRead for ten minutes\nSave a favorite quote','✦'],
+ ['Learn a skill','Pick one lesson\nTry a hands-on example\nExplain it in my own words','✎'],
+ ['Make time for movement','Choose a walking route\nSet out walking shoes\nSchedule a short walk','☼'],
+ ['Finish a project','Define what finished means\nSpend 15 minutes building\nTest one thing','◇']
+];
+actions.startGoal=k=>{let [title,steps]=starters[k];show('<h2>Make it yours</h2>'+goalForm({title,steps}))};
+const changeDate=async k=>{let d=new Date(day+'T12:00');d.setDate(d.getDate()+Number(k));await actions.day(d.toLocaleDateString('sv-SE'))};
+actions.shift=changeDate;
+views.vision=()=>{
+ let gs=goals(),p=plan(day),count=[0,1,2].filter(i=>p['done'+i]).length;
+ let book=legacy.vision().replace('Today’s three','My three steps').replace('<h2>'+day.slice(0,4)+' vision</h2>','<em>Vision Book · '+day.slice(0,4)+'</em><h2>My vision</h2>').replace('Start with one goal and a few small steps.','Pick a starting point or add your own goal.').replace('<div class="board"></div>','<div class="board">'+starters.map(([title,steps,ic],i)=>'<button class="starter" data-act="startGoal" data-key="'+i+'"><span>'+ic+'</span>'+title+'</button>').join('')+'</div>').replace('<canvas','<details class="draw"><summary>✎ Sketch or handwrite</summary><canvas').replace('<small>Finger or pencil</small></div>','<small>Finger or pencil</small></div></details>').replace('Save day','Save page').replace('<h2>My three steps</h2>','<em>'+count+' of 3 complete</em><h2>My three steps</h2>');
+ return '<div class="flip">'+button('‹ Previous','shift',-1)+'<b>'+dateLabel(day)+'</b>'+button('Next ›','shift',1)+'</div>'+book
+};
+function dial(){return '<div class="record"><div class="sun"></div><div class="bars">'+Array.from({length:32},(_,i)=>'<i style="--h:'+(9+Math.round(29*Math.abs(Math.cos(i*1.73)*Math.sin(i*.22))))+'px;animation-delay:-'+i*.11+'s"></i>').join('')+'</div></div>'}
+views.brief=()=>'<div class="broadcast">'+dial()+'<div><em>'+dateLabel(today())+'</em><h1>Morning Brief</h1><p id="duration"></p><div class="transport">'+button('▶  Listen','listen','','')+button('Pause','pause')+button('Stop','stop')+'</div></div></div>'+
+ '<div class="transcript">'+row('<h2>On the agenda</h2>'+button('Save text','exportBrief'))+'<textarea id="brief" aria-label="Briefing" rows="7"></textarea></div>'+
+ '<details class="mix"><summary>Personalize this briefing</summary>'+legacy.brief().split('<div><section><h2>Your briefing')[0].replace('<div class="grid"><div>','').replace(/<\/div>$/,'')+'</details>'+more('Draft a reply',form('reply',field('Sender','name','','text',required)+field('Message','message','',area,required),'Review reply'));
+actions.pause=(k,b)=>{if(!window.speechSynthesis?.speaking)return toast('Play the briefing first.');if(speechSynthesis.paused){speechSynthesis.resume();b.textContent='Pause';scene.classList.add('playing')}else{speechSynthesis.pause();b.textContent='Resume';scene.classList.remove('playing')}};
+const oldStop=actions.stop;actions.stop=()=>{oldStop();scene.classList.remove('playing');let b=$('[data-act=pause]');if(b)b.textContent='Pause'};
+const oldListen=actions.listen;actions.listen=()=>{if(!window.speechSynthesis)throw Error('Speech is unavailable on this device.');oldListen();scene.classList.add('playing')};
+if(id==='brief')setInterval(()=>{if(!window.speechSynthesis?.speaking)scene.classList.remove('playing')},650);
+actions.newWatch=()=>show('<h2>Track a page</h2>'+legacy.watch().split('<h2>Watch a page</h2>')[1].split('</section>')[0]);
+views.watch=()=>{
+ let w=items('watch'),changes=items('change').filter(x=>get(x.watch).id&&Date.now()-x.time<604800000),bad=w.filter(x=>x.status.startsWith('Check failed'));
+ return lead('Monitoring','Watchtower',button('+ Track a page','newWatch','',''))+
+ '<div class="radar"><div class="scope"><i></i></div><div><em>Last seven days</em><h2>'+changes.length+' change'+(changes.length===1?'':'s')+'</h2><p>'+w.length+' tracked · '+bad.length+' need attention</p>'+row(button('Check now','all')+button('Weekly report','report'))+'</div></div>'+
+ tabs('Activity','Watchlist')+(tab===1?'<div class="monitor">'+legacy.watch().split('</section></div><div><section><h2>Watchlist</h2>')[1].split('</section>')[0]+'</div>':
+ '<div class="timeline">'+(w.length?bad.map(x=>line(button('Fix '+x.title,'paste',x.id))).join('')+list(changes,x=>'<div class="event"><em>'+new Date(x.time).toLocaleString()+'</em><h3>'+html(x.title)+'</h3>'+ln(x.body).slice(0,10).map(l=>'<div class="'+(l[0]==='+'?'plus':'minus')+'">'+html(l)+'</div>').join('')+button('Full comparison','compareView',x.id)+'</div>','No differences recorded yet. Open Watchlist to review your saved snapshots.'):'<h3>Start with one page</h3><p>Add a price list, release feed or public page. You can paste text if the site blocks automatic checks.</p>'+button('Add a page','newWatch'))+'</div>')
+};
+actions.compareView=k=>result(get(k).title,get(k).body);
+const oldWatch=forms.watch;forms.watch=async o=>{tab=1;await oldWatch(o)};
+actions.newContact=()=>show('<h2>Add someone</h2>'+contactForm());
+actions.advance=async k=>{let r=get(k),status={New:'Interview',Interview:'Waiting',Waiting:'Closed',Closed:'New'}[r.status];await save('contact',{...r,status},k);done('Moved to '+status)};
+views.reach=()=>lead('Relationships','Career Desk',button('+ Add contact','newContact','',''))+tabs('Pipeline','AI visibility')+
+ (tab?visibility():'<div class="follow">'+(due().length?'<strong>'+due().length+' follow-ups due</strong>'+due().map(x=>button('Write to '+x.name,'follow',x.id)).join(''):'<strong>All caught up</strong> · Your next follow-up will appear here.')+'</div><div class="pipeline">'+['New','Interview','Waiting','Closed'].map((stage,i)=>{
+ let people=items('contact').filter(x=>x.status===stage);
+ return '<div class="lane"><div class="row"><b>'+stage+'</b><small>'+people.length+'</small></div>'+people.map(x=>'<div class="person"><span>'+html(x.name.slice(0,1))+'</span><b>'+html(x.name)+'</b><p>'+html(x.company)+'</p><small>'+html(x.due)+'</small>'+row(button('Edit','contact',x.id)+button('Write','follow',x.id))+button(['Interview →','Waiting →','Close ✓','Reopen'][i],'advance',x.id)+more('Details',copy(x.notes)+remove(x.id))+'</div>').join('')+(i===0?button('+ Add contact','newContact'):'')+'</div>'
+ }).join('')+'</div>');
+const originalSite=site;
+site=r=>originalSite(r).replace('</style>',({ink:'body{background:#172331;color:#fff4de}a,small{color:#f6c08b}section{border-color:#ffffff44}h1{font-family:Georgia}',modern:'body{color:#1c2220;background:#eef3ed}h1,b{font-family:system-ui;font-weight:750;letter-spacing:-.05em}a,small{color:#236746}section{background:white;padding:24px;border:none;margin-top:10px;border-radius:18px}'}[r.theme]||'')+'</style>');
+views.folio=()=>{let r=get('site').id?get('site'):defaults;
+ return '<div class="builder">'+row('<b>Portfolio editor</b>'+row(button('Edit page','toggleEdit')+button('Export website','site','','')))+
+ '<div class="layout"><div class="inspector">'+legacy.folio().split('<h2>Your website</h2>')[1].split('</section>')[0].replace('<label>Name',select('Style','theme',[['classic','Classic editorial'],['ink','Midnight'],['modern','Modern studio']],r.theme)+'<label>Name').replace('Save & preview','Save website')+'</div><div class="stage">'+row('<small>Live preview · Save before exporting</small>'+button('Phone / wide','device'))+'<iframe title="Portfolio preview" sandbox></iframe></div></div></div>'};
+actions.toggleEdit=()=>$('.builder').classList.toggle('editing');
+actions.device=()=>$('.stage').classList.toggle('phone');
+function bindStudio(){
+ if(id==='words'&&tab===0){let el=$('[name=idea]');el.oninput=()=>$('#counter').textContent=(el.value.trim()?el.value.trim().split(/\s+/).length:0)+' words';el.oninput()}
+ if(id==='folio'){
+  let f=$('[data-form=site]');f.oninput=()=>{let r=Object.fromEntries(new FormData(f));r.photo=r.clear?'':get('site').photo||'';try{$('iframe').srcdoc=site(r)}catch{}};
+ }
+ if(id==='brief')$('#duration').textContent='About '+Math.max(1,Math.ceil($('#brief').value.split(/\s+/).length/135))+' min · Personal edition';
+}
+
+
+// Keep unfinished planner work when the reader turns the page.
+let dirtyPage=false;
+function snapshotDay(){
+ if(!dirtyPage||!$('form[data-form=plan]'))return Promise.resolve();
+ const f=$('form[data-form=plan]'),o=Object.fromEntries(new FormData(f));
+ for(let i=0;i<3;i++)if(!o['task'+i].trim())delete o['done'+i];
+ dirtyPage=false;
+ return save('plan',{...o,date:day,ink:$('canvas').toDataURL()},'plan'+day).catch(err=>{dirtyPage=true;throw err})
+}
+const showDay=actions.day;
+actions.day=async k=>{await snapshotDay();showDay(k)};
+if(id==='vision'){
+ main.addEventListener('input',e=>{if(e.target.closest('form[data-form=plan]'))dirtyPage=true});
+ main.addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS')dirtyPage=true});
+ const clearInk=actions.clear;actions.clear=()=>{clearInk();dirtyPage=true};
+ const editGoal=actions.goal;actions.goal=async k=>{await snapshotDay();editGoal(k)};
+ const beginGoal=actions.startGoal;actions.startGoal=async k=>{await snapshotDay();beginGoal(k)};
+ const submitDay=forms.plan;forms.plan=async o=>{await submitDay(o);dirtyPage=false};
+ addEventListener('pagehide',()=>snapshotDay().catch(fail))
+}
+
+
 start().catch(e=>{if(!main.innerHTML)main.textContent='Device storage unavailable. Allow site data and reload.';fail(e)});
+
 
