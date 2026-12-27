@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v25';
+const CACHE='toolbox-portfolio-v26';
 const marks=[
   '/reading-room/favicon.svg',
   "/marks/bloom.svg",
@@ -76,7 +76,7 @@ self.addEventListener('fetch',event=>{
       }
       return response;
     }catch{
-      return saved||new Response('Connect to load this resource.',{status:503});
+      return saved||await cache.match(key,{ignoreSearch:true})||new Response('Connect to load this resource.',{status:503});
     }
   })());
 });
