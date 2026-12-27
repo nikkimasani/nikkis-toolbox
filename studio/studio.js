@@ -1,21 +1,16 @@
 'use strict';
 const apps=[["recall","Recall","AI","Search notes, compare sources and listen to saved passages.","#325694","M5 6Q11 4 16 8Q21 4 27 6V25Q22 23 16 27Q10 23 5 25ZM16 8V27"],["vision","Vision Book","Everyday","Build a photo board and plan three daily steps toward your goals.","#863d4c","M16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3Z"],["words","In My Words","Creative","Create voice profiles and turn one idea into posts, scripts and emails.","#795099","M6 26L8 19L23 4L28 9L13 24ZM19 8L24 13M18 26H28"],["brief","Morning Brief","Everyday","Hear your calendar, priorities and follow-ups in one daily briefing.","#b65029","M3 22H29M7 27H25M8 22A8 8 0 0 1 24 22M16 5V10M4 11L7 14M28 11L25 14"],["watch","Watchtower","Data & analytics","Compare public pages, track releases and review weekly changes.","#16685f","M2 16Q16 -3 30 16Q16 35 2 16ZM21 16A5 5 0 1 1 11 16A5 5 0 1 1 21 16"],["reach","Career Desk","Work & PM","Track contacts, draft follow-ups and measure AI mentions.","#946019","M5 26V6M5 26H28M10 20L16 13L20 16L27 7M21 7H27V13"],["folio","Portfolio","Creative","Preview and export a personal website with selected projects.","#304653","M4 10H28V26H4ZM11 10V6H21V10M4 16H28M16 16V19"]];
 const $=s=>document.querySelector(s), main=$('main'),dialog=$('dialog'),html=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),today=()=>new Date().toLocaleDateString('sv-SE'),uid=()=>crypto.randomUUID(),ln=x=>String(x||'').split('\n').map(v=>v.trim()).filter(Boolean);
-const key=new URLSearchParams(location.search).get('app'),app=apps.find(a=>a[0]===key)||apps[0],id=app[0];
-for(const [rel,ext] of [['manifest','.webmanifest'],['icon','.svg']]){
+const key=new URLSearchParams(location.search).get('app'),hub=['home','Studio','All tools','Seven small tools that share one private space on this device.','#304653','M5 5H14V14H5ZM18 5H27V14H18ZM5 18H14V27H5ZM18 18H27V27H18Z'],app=apps.find(a=>a[0]===key)||hub,id=app[0];
+if(id!=='home')for(const [rel,ext] of [['manifest','.webmanifest'],['icon','.svg']]){
  const link=document.createElement('link');link.rel=rel;link.href=id+ext;document.head.append(link)
 }
 const color=document.createElement('meta');color.name='theme-color';color.content=app[4];document.head.append(color);
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(window===parent)$('header').insertAdjacentHTML('beforebegin','<a style="display:inline-block;margin:12px 4% 0" href="/">‹ Toolbox home</a>');
 document.title=app[1]+' · Nikki’s Toolbox';document.body.style.setProperty('--a',app[4]);
-$('#switch').innerHTML=apps.map(a=>'<option value="'+a[0]+'" '+(a===app?'selected':'')+'>'+a[1]+'</option>').join('');
-$('#switch').onchange=e=>{
- if(parent!==window&&location.protocol==='https:'&&document.referrer&&new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname==='/'){
-  parent.postMessage({type:'studio-open',app:e.target.value},location.origin);e.target.value=id;return
- }
- location.assign('?app='+e.target.value)
-};
+$('#switch').innerHTML='<option value="" '+(id==='home'?'selected':'')+'>All tools</option>'+apps.map(a=>'<option value="'+a[0]+'" '+(a===app?'selected':'')+'>'+a[1]+'</option>').join('');
+$('#switch').onchange=e=>location.assign(e.target.value?'?app='+e.target.value:'./');
 let db,data=[],day=today(),tab=0,events=[],timer;
 function toast(s){let a=$('aside');(dialog.open?dialog:document.body).append(a);a.hidden=false;a.textContent=s;clearTimeout(timer);timer=setTimeout(()=>a.hidden=true,4500)}
 const request=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -40,6 +35,7 @@ row=s=>'<div class="row">'+s+'</div>',line=s=>'<div class="line">'+s+'</div>',co
 more=(title,s)=>'<details><summary>'+html(title)+'</summary>'+s+'</details>',tabs=(...names)=>'<nav>'+names.map((n,i)=>button(n,'tab',i,i===tab?'on':'')).join('')+'</nav>',
 list=(arr,fn,msg='Nothing here yet.')=>arr.length?arr.map(fn).join(''):'<small>'+msg+'</small>';
 const actions={},forms={},views={};
+views.home=()=>'<div class="tools">'+apps.map(a=>'<a class="tool" href="?app='+a[0]+'" style="--a:'+a[4]+'"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+a[5]+'"/></svg><b>'+html(a[1])+'</b><small>'+html(a[3])+'</small></a>').join('')+'</div>';
 function render(){
  main.innerHTML='<div class="hero"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.3" fill="none"><path d="'+app[5]+'"/></svg><em>Nikki’s Toolbox · '+html(app[2])+'</em><h1>'+app[1]+'</h1><p>'+app[3]+'</p></div>'+views[id]();
  if(id==='vision')ink();if(id==='folio')preview();if(id==='brief')briefText()
