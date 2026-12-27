@@ -1,0 +1,41 @@
+Add-Type -AssemblyName PresentationFramework
+$window = New-Object Windows.Window
+$window.WindowStyle = 'None'
+$window.AllowsTransparency = $true
+$window.Background = 'Transparent'
+$window.Topmost = $true
+$window.ShowInTaskbar = $false
+$window.Width = 100
+$window.Height = 148
+$window.Left = 0
+$window.Top = [Windows.SystemParameters]::WorkArea.Bottom - 148
+$picture = New-Object Windows.Controls.Image
+$window.Content = $picture
+$frames = foreach ($entry in ('FRAMES' -split ',')) {
+  $stream = [System.IO.MemoryStream]::new([Convert]::FromBase64String($entry))
+  $bitmap = New-Object Windows.Media.Imaging.BitmapImage
+  $bitmap.BeginInit()
+  $bitmap.CacheOption = 'OnLoad'
+  $bitmap.StreamSource = $stream
+  $bitmap.EndInit()
+  $bitmap.Freeze()
+  $stream.Dispose()
+  $bitmap
+}
+$script:dx = 2
+$script:index = 0
+$timer = New-Object Windows.Threading.DispatcherTimer
+$timer.Interval = [TimeSpan]::FromMilliseconds(65)
+$timer.Add_Tick({
+  if ($window.IsMouseOver) { return }
+  $picture.Source = $frames[$script:index]
+  $script:index = ($script:index + 1) % 12
+  $window.Left += $script:dx
+  if ($window.Left -ge ([Windows.SystemParameters]::WorkArea.Right - 100)) { $script:dx = -2 }
+  if ($window.Left -le 0) { $script:dx = 2 }
+})
+$window.Add_MouseDoubleClick({ Start-Process 'https://little-hours.nikkimasani.chatgpt.site' })
+$window.Add_MouseRightButtonDown({ $timer.Stop(); $window.Close() })
+$picture.Source = $frames[0]
+$timer.Start()
+[void]$window.ShowDialog()

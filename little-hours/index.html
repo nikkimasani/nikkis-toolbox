@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Little Hours</title>
+    <meta name="theme-color" content="#f9f7f1" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="icons.js"></script>
+    <link rel="icon" href="logo.svg" />
+    <link rel="apple-touch-icon" href="180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+  </head>
+  <body>
+    <aside>
+      <button class="brand" aria-label="Little Hours home" onclick="route(0)">
+        <svg viewBox="0 0 50 50" width="47" height="47">
+          <rect width="50" height="50" fill="#29486b" rx="16" />
+          <path d="M12 23 25 12 38 23V36H12Z" fill="#ffecd0" />
+          <path d="M8 24 25 9 42 24" stroke="#ff9c7c" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M21 36V29a4 4 0 0 1 8 0v7" fill="#29486b" />
+          <circle cx="25" cy="21" r="3" fill="#d78062" />
+        </svg>
+      </button>
+      <nav></nav>
+      <button class="settings" onclick="settings()" aria-label="Settings">
+        <i data-lucide="settings"></i><span>Settings</span>
+      </button>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">Little Hours</div>
+          <h1 id="heading"></h1>
+          <div id="subtitle"></div>
+        </div>
+        <div id="actions"></div>
+      </header>
+      <button id="syncFlag" onclick="resolveSave()"></button>
+      <div id="notice" hidden></div>
+      <div class="scene" id="scene">
+        <div class="clouds"></div>
+        <div class="skyline"></div>
+        <div class="roomButtons">
+          <button onclick="tour()" aria-label="Explore rooms"><i data-lucide="house"></i></button>
+          <button id="lighting" onclick="toggleLight()"></button
+          ><button aria-label="Expand room" onclick="expandRoom()"><i data-lucide="maximize-2"></i></button>
+        </div>
+        <canvas
+          id="room"
+          width="1575"
+          height="1050"
+          aria-label="Your miniature apartment. Tap furniture for activities or the floor to move."
+        ></canvas
+        ><button class="dress" onclick="customize()"><i data-lucide="shirt"></i>Customize</button>
+      </div>
+      <div id="tour"></div>
+      <div id="spots"></div>
+      <div id="content"></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="room.js"></script>
+    <script src="life.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

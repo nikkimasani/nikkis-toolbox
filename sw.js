@@ -1,5 +1,6 @@
-const CACHE='toolbox-portfolio-v32';
+const CACHE='toolbox-portfolio-v33-littlehours';
 const marks=[
+  '/little-hours/logo.svg',
   '/reading-room/favicon.svg',
   "/marks/bloom.svg",
   "/marks/agvisualizer.svg",
