@@ -227,3 +227,11 @@ details textarea{margin:12px 0}
 @media(max-width:740px){.libraryName{justify-content:space-between}.header{padding-top:12px}.tools .add{white-space:nowrap}.libraryName .btn{min-height:40px}}
 @media(max-width:450px){.brand{font-size:1.25rem;gap:4px}.brand svg{width:30px}.header .add{padding-inline:10px}.header{flex-wrap:wrap}}
 @supports (-webkit-touch-callout:none){@media(max-width:740px){header{padding-top:max(env(safe-area-inset-top,0px),12px)}}}
+
+.shelfBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+.shelfBar strong,.shelfBar small{display:block}
+.shelfBar small,.sourceLine{font-size:.85rem;color:var(--grey)}
+.sourceLine{margin:-7px 0 16px}
+.shelfBar .btn{min-height:42px;font-size:.9rem}
+.shelfBar~.panel{margin-bottom:18px}
+@media(max-width:500px){.shelfBar strong{font-size:.92rem}.shelfBar .btn{font-size:.83rem;padding:9px 11px;gap:6px}.shelfBar .btn svg{width:17px}.shelfBar{flex-wrap:wrap}.switch small{font-size:.76rem}}
