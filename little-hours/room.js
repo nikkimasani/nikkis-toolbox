@@ -488,7 +488,221 @@ const places = {
   Pet: [6.6, 7.24],
   Plan: [5.1, 3.25],
 };
-function act(kind, point) {
+// Move in floor coordinates. Find a reachable stopping point even for taps on walls.
+const slowMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let roam = !slowMotion.matches,
+  nextStroll = performance.now() + 1600,
+  excursion = 0,
+  facing = 1;
+let selectedTool = null,
+  selectedLabel = '',
+  lastMotion = '',
+  lastSpace = '',
+  grabbing = null;
+const motionBox = document.createElement('div');
+motionBox.id = 'movementControls';
+motionBox.innerHTML =
+  '<div class="motionText" role="status"></div><div class="motionButtons"><button id="interaction" hidden></button><button id="moveActions">Actions</button><button id="roaming"></button></div>';
+canvas.parentElement.after(motionBox);
+const cssMotion = document.createElement('style');
+cssMotion.textContent = `
+#movementControls{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#movementControls[hidden],#movementControls button[hidden]{display:none}
+.motionText{font-weight:550;color:#394e65}
+.motionButtons{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#movementControls button{font-size:14px;min-height:40px;border-radius:24px;padding:6px 13px}
+#movementControls #interaction{background:#29486b;color:white}
+.scene.expanded #movementControls{position:absolute;z-index:4;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95%;padding:9px;background:#fffdf5ee;border-radius:22px}
+#room{touch-action:none!important;-webkit-user-select:none;user-select:none}
+@media(max-width:650px){#movementControls{gap:5px;font-size:13px}#movementControls button{padding:5px 10px;font-size:13px}}
+`;
+document.head.append(cssMotion);
+canvas.tabIndex = 0;
+canvas.setAttribute(
+  'aria-label',
+  'Tap the floor to walk or use the arrow keys. Tap furniture to act. Drag your character to move.',
+);
+const moveStatus = motionBox.firstElementChild,
+  roamBtn = motionBox.querySelector('#roaming'),
+  interactBtn = motionBox.querySelector('#interaction');
+const moves = {
+  Read: 'Reading',
+  Water: 'Drinking water',
+  Movement: 'Exercising',
+  Rest: 'Sleeping',
+  Food: 'Cooking',
+  Focus: 'Working',
+  People: 'Waving',
+  Pet: 'Playing with your puppy',
+  Journal: 'Writing',
+  Pack: 'Packing',
+  Plan: 'Celebrating',
+  Dance: 'Dancing',
+  Garden: 'Watering plants',
+};
+function motionUI() {
+  let expanded = hero.classList.contains('expanded');
+  if (expanded && motionBox.parentElement !== hero) hero.append(motionBox);
+  if (!expanded && motionBox.parentElement === hero) hero.after(motionBox);
+  if (motionBox.hidden !== (page !== 0 || editing)) motionBox.hidden = page !== 0 || editing;
+  if (lastSpace !== roomName) {
+    selectedTool = null;
+    lastSpace = roomName;
+    nextStroll = performance.now() + 3000;
+  }
+  let line = walk ? 'Walking…' : moves[pose] || 'Tap the floor to walk or furniture to act';
+  if (lastMotion !== line) {
+    moveStatus.textContent = line;
+    lastMotion = line;
+  }
+  interactBtn.hidden = !selectedTool;
+  if (selectedTool && interactBtn.textContent !== selectedLabel) interactBtn.textContent = selectedLabel;
+  let title = roam ? 'Pause roaming' : 'Roam';
+  if (roamBtn.textContent !== title) roamBtn.textContent = title;
+}
+interactBtn.onclick = () => selectedTool?.();
+roamBtn.onclick = () => {
+  roam = !roam;
+  if (roam) nextStroll = 0;
+  else if (walk?.automatic) {
+    walk = null;
+    pose = '';
+  }
+  motionUI();
+};
+const activities = {
+  Desk: ['Focus', 'Desk', () => focusClock()],
+  Kitchen: ['Food', 'Kitchen', () => kitchen()],
+  Bed: ['Rest', 'Sleep log', () => sleep()],
+  Sofa: ['Read', 'Living room TV', () => tv()],
+  Table: ['Read', 'Bookshelf', () => library()],
+  Yoga: ['Movement', 'Log workout', () => activity('Movement')],
+  Puppy: ['Pet', 'Pet care', () => pets()],
+};
+function useObject(k) {
+  let [action, name, fn] = activities[k];
+  act(action, undefined, false, name, fn);
+}
+function chooseMove(k) {
+  dlg.close();
+  if (k === 'Walk') {
+    selectedTool = null;
+    act('', [here[0] < 5 ? 6.5 : 3.2, here[1] < 5 ? 7.5 : 3.4]);
+    return;
+  }
+  let obj = Object.keys(activities).find((key) => activities[key][0] === k);
+  if (obj && roomName === 'Home') useObject(obj);
+  else act(k, ['Dance', 'People'].includes(k) ? here : undefined);
+}
+function actionSheet() {
+  pop(
+    'Move & play',
+    '<p>These actions don’t change your logs.</p><div class="quick">' +
+      Object.entries({
+        Walk: 'Walk across',
+        Dance: 'Dance',
+        People: 'Wave',
+        Pet: 'Play fetch',
+        Movement: 'Exercise',
+        Read: 'Read',
+        Rest: 'Sleep',
+        Food: 'Cook',
+        Water: 'Drink',
+        Focus: 'Work',
+        Journal: 'Write',
+        Garden: 'Water plants',
+      })
+        .map(([k, v]) => '<button data-play="' + k + '">' + v + '</button>')
+        .join('') +
+      '</div>',
+  );
+  dlg.querySelectorAll('[data-play]').forEach((el) => (el.onclick = () => chooseMove(el.dataset.play)));
+}
+motionBox.querySelector('#moveActions').onclick = actionSheet;
+function routeSteps(start, end) {
+  const n = 20,
+    occupied = new Set(),
+    index = (x, y) => x * n + y;
+  function block(x, y, w, h) {
+    for (let a = 0; a < n; a++)
+      for (let b = 0; b < n; b++)
+        if (Math.abs(a / 2 + 0.25 - x) < w && Math.abs(b / 2 + 0.25 - y) < h) occupied.add(index(a, b));
+  }
+  if (roomName === 'Home') {
+    for (let [k, w, h] of [
+      ['Sofa', 1.09, 1.85],
+      ['Desk', 1.62, 1.23],
+      ['Bed', 2, 1.26],
+      ['Kitchen', 1.85, 0.91],
+      ['Table', 0.81, 0.81],
+    ])
+      block(...pos(k).slice(0, 2), w, h);
+    if (state.layout !== 'open') {
+      block(1.8, 5.1, 2, 0.31);
+      block(6, 1.1, 0.29, 1.38);
+      block(9, 3.7, 1.1, 0.46);
+    }
+  } else if (roomName === 'Village') {
+    block(2, 2, 1.8, 1.8);
+    block(7.4, 2, 1.7, 1.7);
+    block(2, 7.4, 1.7, 1.7);
+  }
+  const snap = (v) => Math.max(0, Math.min(n - 1, Math.floor(v * 2))),
+    first = index(...start.map(snap));
+  // Leave the bed or any furniture just placed on the character.
+  if (occupied.has(first)) {
+    let exit,
+      shortest = Infinity;
+    for (let i = 0; i < n * n; i++) {
+      if (occupied.has(i)) continue;
+      const tile = [Math.floor(i / n) * 0.5 + 0.25, (i % n) * 0.5 + 0.25];
+      const dist = Math.hypot(start[0] - tile[0], start[1] - tile[1]);
+      if (dist < shortest) {
+        shortest = dist;
+        exit = tile;
+      }
+    }
+    if (exit) return [exit, ...routeSteps(exit, end)];
+  }
+  let queue = [first],
+    prev = new Map([[first, null]]),
+    best = first,
+    score = Infinity;
+  const xy = (i) => [Math.floor(i / n) * 0.5 + 0.25, (i % n) * 0.5 + 0.25];
+  for (let i of queue) {
+    let [x, y] = xy(i),
+      d = Math.hypot(x - end[0], y - end[1]);
+    if (d < score) {
+      best = i;
+      score = d;
+    }
+    if (d < 0.34) break;
+    for (let [u, v] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [1, 1],
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+    ]) {
+      let j = i + u * n + v;
+      if (j < 0 || j >= 400 || (i % n) + v < 0 || (i % n) + v >= n || prev.has(j) || occupied.has(j))
+        continue;
+      if (u && v && (occupied.has(i + u * n) || occupied.has(i + v))) continue;
+      prev.set(j, i);
+      queue.push(j);
+    }
+  }
+  let path = [];
+  for (let i = best; i !== first; i = prev.get(i)) path.unshift(xy(i));
+  if (score < 0.36) path.splice(-1, 1, end);
+  return path;
+}
+function act(kind, point, automatic = false, label = '', tool = null) {
+  selectedTool = tool;
+  selectedLabel = label;
   let unit = {
     Rest: 'Bed',
     Focus: 'Desk',
@@ -496,19 +710,183 @@ function act(kind, point) {
     Food: 'Kitchen',
     Water: 'Kitchen',
     Read: 'Sofa',
+    Journal: 'Desk',
   }[kind];
-  let end = point || (roomName !== 'Home' ? [5, 5] : state.positions?.[unit] || places[kind]) || [5.4, 4.86],
-    time = performance.now();
-  let dist = Math.hypot(end[0] - here[0], end[1] - here[1]);
+  let end = point ||
+    { Pet: [6.7, 7.4], Garden: [2.4, 6], Dance: here, People: here }[kind] ||
+    (roomName === 'Home' ? places[kind] : [5.3, 4.1]) || [5, 5];
+  if (!point && unit && roomName === 'Home' && state.positions?.[unit]) {
+    let [x, y] = pos(unit);
+    end = [x + (unit === 'Sofa' ? 1.3 : 0), y + (['Kitchen', 'Desk'].includes(unit) ? 1.55 : 0)];
+  }
+  end = end.map((v) => Math.max(0.35, Math.min(9.65, v)));
+  let path = routeSteps(here, end);
+  if (kind === 'Rest' && roomName === 'Home') path.push(end);
+  let pts = [here, ...path],
+    total = 0;
+  let segments = path.map((p, i) => {
+    let a = pts[i],
+      length = Math.hypot(p[0] - a[0], p[1] - a[1]);
+    total += length;
+    return { a, p, length, to: total };
+  });
+  pose = '';
+  petting = 0;
   walk = {
     kind,
-    from: here,
-    end,
-    time,
-    duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : Math.max(260, dist * 230),
+    automatic,
+    segments,
+    total,
+    time: performance.now(),
+    duration: slowMotion.matches ? 160 : Math.max(320, Math.min(4200, total * 345)),
+    end: pts.at(-1),
   };
-  pose = '';
+  nextStroll = walk.time + walk.duration + (automatic ? 6500 : 17000);
+  motionUI();
 }
+function updateMotion(now) {
+  motionUI();
+  if (editing || grabbing || dlg.open) return;
+  if (!walk && roam && now >= nextStroll) {
+    let sequence =
+      roomName === 'Home'
+        ? ['Pet', 'Read', 'Water', 'Movement', 'Focus', 'Food', 'People']
+        : ['People', 'Dance', 'Read', 'Pet'];
+    let action = sequence[excursion++ % sequence.length];
+    act(
+      action,
+      roomName === 'Home' || action === 'Pet'
+        ? undefined
+        : [
+            [3, 5],
+            [6.5, 6],
+            [4, 7],
+            [5, 5],
+          ][excursion % 4],
+      true,
+    );
+  }
+  if (walk) {
+    const p = Math.min(1, Math.max(0, (now - walk.time) / walk.duration)),
+      dist = p * walk.total;
+    let seg = walk.segments.find((s) => s.to >= dist && s.length);
+    if (seg) {
+      let { a, p: b, to, length } = seg,
+        amount = 1 - (to - dist) / length;
+      here = a.map((x, i) => x + (b[i] - x) * amount);
+      let dx = b[0] - a[0] - (b[1] - a[1]);
+      if (dx) facing = Math.sign(dx);
+    }
+    if (p >= 1) {
+      here = walk.end;
+      pose = walk.kind;
+      poseUntil = now + (walk.automatic ? 5200 : 12000);
+      if (pose === 'Pet') {
+        petting = now + 6100;
+        if (!petMode || walk.automatic || selectedTool) petMode = 'Play';
+      }
+      walk = null;
+    }
+  }
+  if (now > poseUntil) pose = '';
+}
+function floorPoint(x, y) {
+  let s = (y - 178) / (camera === 'Overhead' ? 42.8 : 36),
+    d = (x - 450) / 80;
+  return [s + d, s - d].map((v) => Math.max(0.35, Math.min(9.65, v)));
+}
+function tapRoom(x, y) {
+  const [u, v] = project(...here),
+    [px, py] = project(7.4, 7.4);
+  if (Math.hypot(x - px, y - py + 22) < 36) return useObject('Puppy');
+  if (Math.abs(x - u) < 31 && y > v - 114 && y < v - 13)
+    return act('People', here, false, 'Customize', customize);
+  let target = floorPoint(x, y);
+  if (roomName === 'Home') {
+    let obj = locate(x, y);
+    if (obj && obj !== 'Rug') return useObject(obj);
+    if (state.layout !== 'open' && target[0] > 7.25 && target[1] > 2 && target[1] < 3.75)
+      return useObject('Kitchen');
+  } else {
+    let [a, b] = target,
+      side = {
+        Bath: [
+          ['Water', 2, 3],
+          ['People', 6, 1],
+        ],
+        Closet: [
+          ['People', 3, 1],
+          ['Dance', 7, 1],
+        ],
+        Balcony: [
+          ['Garden', 1, 4],
+          ['Journal', 7, 2],
+        ],
+        Library: [
+          ['Read', 3, 1],
+          ['Read', 1.5, 6.8],
+          ['Focus', 7, 2],
+        ],
+        Village: [
+          ['Food', 2, 7],
+          ['Movement', 7, 2],
+          ['Pet', 8, 8],
+          ['Pack', 2, 2],
+        ],
+        Studio: [
+          ['Journal', 1, 3],
+          ['Focus', 7, 2],
+          ['People', 1, 7],
+        ],
+      }[roomName];
+    let i = side?.findIndex(([, x, y]) => Math.hypot(a - x, b - y) < 2);
+    if (i >= 0) {
+      let [title, fn] = spots[roomName][i];
+      return act(side[i][0], i === 2 && roomName === 'Village' ? [6.7, 7.4] : target, false, title, fn);
+    }
+  }
+  act('', target);
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (editing || !e.isPrimary || e.button !== 0) return;
+  const [x, y] = pointer(e),
+    [u, v] = project(...here);
+  grabbing = { id: e.pointerId, x, y, offset: Math.abs(x - u) < 40 && v - y > 0 && v - y < 130 ? v - y : 0 };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!grabbing || grabbing.id !== e.pointerId) return;
+  let { x, y, offset } = grabbing,
+    [a, b] = pointer(e);
+  grabbing = null;
+  if (editing) return;
+  if (Math.hypot(x - a, y - b) > 11) act('', floorPoint(a, b + offset));
+  else tapRoom(a, b);
+});
+canvas.addEventListener('pointercancel', () => (grabbing = null));
+canvas.addEventListener('click', (e) => {
+  if (!editing && e.detail === 0 && !e.pointerType) actionSheet();
+});
+document.addEventListener('keydown', (e) => {
+  if (
+    page ||
+    editing ||
+    dlg.open ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.target.matches('input,textarea,select')
+  )
+    return;
+  let dir = { ArrowUp: [-1, -1], ArrowDown: [1, 1], ArrowLeft: [-1, 1], ArrowRight: [1, -1] }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  act(
+    '',
+    here.map((v, i) => Math.max(0.4, Math.min(9.6, v + dir[i]))),
+  );
+});
+
 function pup(x, y, t) {
   c.save();
   c.translate(x, y);
@@ -547,6 +925,21 @@ function avatar(t, moving) {
   c.save();
   c.translate(x, y);
   oval(0, 1, 25, 7, '#52342142');
+  if (moving) {
+    c.translate(facing * 2, -Math.abs(step) * 6);
+    c.rotate(0.06 * step + 0.075 * facing);
+  }
+  if (pose === 'Dance') {
+    c.translate(Math.sin(t * 5) * 12, -Math.abs(Math.sin(t * 5)) * 13);
+    c.rotate(0.19 * Math.sin(t * 5));
+  }
+  if (pose === 'Pet') {
+    c.translate(0, 6);
+    c.rotate(-0.13 + 0.08 * Math.sin(t * 6));
+  }
+  if (pose === 'Rest') {
+    c.scale(1, 1 + Math.sin(t * 3) * 0.045);
+  }
   if (pose === 'Rest') {
     c.translate(8, -37);
     c.rotate(-1.11);
@@ -555,9 +948,9 @@ function avatar(t, moving) {
   let jump = pose === 'Movement' ? Math.max(0, Math.sin(t * 5)) : 0;
   c.translate(0, -10 * jump - Math.abs(step) * 3);
   for (let i of [-1, 1]) {
-    let foot = i * (9 + step * 5 + jump * 11);
-    line([i * 7, -39], [foot, -6 + i * step * 4], pajamas ? top : '#384967', 13);
-    blob(foot, -4 + i * step * 4, 9, 5, '#fff8ed');
+    let foot = i * (9 + step * 9 + jump * 11);
+    line([i * 7, -39], [foot, -6 + i * step * 7], pajamas ? top : '#384967', 13);
+    blob(foot, -4 + i * step * 7, 9, 5, '#fff8ed');
   }
   c.translate(0, bob);
   if (state.style !== 'Bun') blob(0, -76, 27, state.style === 'Long' ? 39 : 26, hair);
@@ -587,8 +980,17 @@ function avatar(t, moving) {
   for (let i of [-1, 1]) {
     let lift =
       pose === 'Movement' ? 22 + jump * 28 : pose === 'People' && i === 1 ? 34 + Math.sin(t * 7) * 7 : 0;
+    if (pose === 'Dance' || pose === 'Plan') lift = 34 + 19 * Math.sin(t * 6 + i * 1.6);
+    if (pose === 'Pet' && i === -1) lift = 24 + 23 * Math.sin(t * 5);
     let hand = [i * (19 + step * 3 + lift * 0.26), -36 - step * 7 * i - lift];
     if (['Read', 'Journal', 'Focus', 'Pack'].includes(pose)) hand = [i * 11, -42];
+    if (pose === 'Focus') hand = [i * 12, -42 + 4 * Math.sin(14 * t + i * 2)];
+    if (pose === 'Garden' && i === 1) {
+      hand = [27, -40 + Math.sin(t * 4) * 5];
+      blob(31, hand[1], 10, 8, '#469aab');
+      line([34, hand[1]], [48, hand[1] - 3], ink, 4);
+      for (let j = 0; j < 4; j++) oval(48 + j * 2, hand[1] + ((t * 40 + j * 10) % 40), 2, 3, '#53a8df');
+    }
     if (i === 1 && ['Water', 'Food'].includes(pose)) hand = [12, -53 - 8 * Math.sin(t * 4)];
     line([i * 12, -58], [i * 20, -48 - lift * 0.38], top, 12);
     line([i * 20, -48 - lift * 0.38], hand, top, 10);
@@ -606,7 +1008,14 @@ function avatar(t, moving) {
     for (let j = 0; j < 3; j++)
       oval(-18 + j * 7 + Math.sin(t * 3), -43 - ((t * 16 + j * 5) % 14), 2, 4, '#ffffffa0');
   }
-  if (['Read', 'Journal', 'Focus'].includes(pose)) {
+  if (pose === 'Focus') {
+    c.fillStyle = ink;
+    c.fillRect(-21, -40, 42, 5);
+    c.fillStyle = '#567e9e';
+    c.fillRect(-18, -59, 36, 20);
+    oval(0, -50, 4, 4, cream);
+  }
+  if (['Read', 'Journal'].includes(pose)) {
     for (let i of [-1, 1])
       path(
         [
@@ -620,6 +1029,19 @@ function avatar(t, moving) {
         1,
       );
   }
+  if (pose === 'Read') {
+    let x = Math.cos(t * 3) * 14;
+    path(
+      [
+        [0, -48],
+        [x, -54],
+        [x, -42],
+        [0, -36],
+      ],
+      cream,
+    );
+  }
+  if (pose === 'Journal') line([6 + Math.sin(t * 7) * 6, -45], [18 + Math.sin(t * 7) * 6, -61], ink, 3);
   if (pose === 'Pack') {
     c.fillStyle = wood;
     c.fillRect(-14, -49, 28, 18);
@@ -672,19 +1094,14 @@ function avatar(t, moving) {
 }
 function animate(now) {
   requestAnimationFrame(animate);
-  if (!base || canvas.parentElement.hidden || document.hidden || now - lastFrame < 32) return;
+  if (!base || document.hidden || now - lastFrame < 32) return;
+  if (canvas.parentElement.hidden) {
+    motionBox.hidden = true;
+    return;
+  }
   lastFrame = now;
   let t = now / 1000;
-  if (walk) {
-    let p = Math.min(1, (now - walk.time) / walk.duration);
-    here = walk.from.map((v, i) => v + (walk.end[i] - v) * p * p * (3 - 2 * p));
-    if (p >= 1) {
-      pose = walk.kind;
-      poseUntil = now + 3200;
-      walk = null;
-    }
-  }
-  if (now > poseUntil) pose = '';
+  updateMotion(now);
   c = g;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, canvas.width, canvas.height);
@@ -693,6 +1110,12 @@ function animate(now) {
   for (let p of lights) glow(...p, 14 + Math.sin(t * 3 + p[0]) * 3, '#ffcd69');
   if (roomName === 'Home' && state.owned.includes(4)) {
     for (let i = 0; i < 3; i++) oval(494 + Math.sin(t + i * 4) * 11, 429 + i * 6, 5, 2.7, '#ff9653');
+  }
+  if (walk) {
+    let [x, y] = project(...walk.end);
+    oval(x, y, 21 + Math.sin(t * 8) * 4, 10, '#ffffffbd');
+    oval(x, y, 13, 6, '#295772');
+    oval(x, y, 7, 3, 'white');
   }
   avatar(t, !!walk);
   effects(t);
@@ -704,6 +1127,7 @@ function animate(now) {
   }
   if (playing && petMode === 'Play') {
     py -= Math.abs(Math.sin(t * 6)) * 20;
+    px += Math.cos(t * 4) * 39;
     oval(px - 40, py - 8, 7, 7, '#dd8138');
   }
   if (playing && petMode === 'Walk') {
@@ -713,10 +1137,12 @@ function animate(now) {
   pup(px, py, t);
   if (pose && pose !== 'Pet') {
     let [x, y] = project(...here);
-    y -= 148;
+    y = Math.max(38, y - 148);
     let label = {
       Water: 'Hydrated!',
-      Food: 'Yum!',
+      Food: 'Cooking',
+      Dance: '♫  ♪',
+      Garden: 'Growing!',
       Movement: 'Let’s move!',
       People: 'Hello!',
       Rest: 'Z z z',
@@ -740,43 +1166,6 @@ function animate(now) {
   }
 }
 let lastFrame = 0;
-canvas.addEventListener('click', (e) => {
-  let b = canvas.getBoundingClientRect(),
-    x = ((e.clientX - b.left) * 900) / b.width - 450,
-    y = ((e.clientY - b.top) * 600) / b.height - 178;
-  let pitch = camera === 'Overhead' ? 21.4 : 18;
-  let X = y / (2 * pitch) + x / 80,
-    Y = y / (2 * pitch) - x / 80;
-  if (editing) return;
-  if (Math.hypot(x, y - (14.8 * pitch - 20)) < 35) return pets();
-  if (roomName !== 'Home') {
-    let i = {
-      Bath: X < 4 ? 2 : 0,
-      Closet: X < 5 ? 0 : 1,
-      Balcony: X < 4 ? 0 : 1,
-      Library: X < 5 && Y < 4 ? 0 : Y > 4 ? 1 : 2,
-      Studio: Y > 4 ? 2 : X < 5 ? 0 : 1,
-      Village: X < 5 ? (Y > 5 ? 0 : 3) : Y > 5 ? 2 : 1,
-    }[roomName];
-    return spots[roomName][i][1]();
-  }
-  if (Math.hypot(x - (here[0] - here[1]) * 40, y + 65 - (here[0] + here[1]) * pitch) < 42) return customize();
-  let item = locate(x + 450, y + 178);
-  if (item) return furniture[item][4]();
-  if (Math.hypot(x, y - (14.8 * pitch - 20)) < 42) {
-    petting = performance.now() + 3800;
-    act('Pet');
-    return;
-  }
-  if (X < -0.6 || Y < -0.6 || X > 10 || Y > 10) return;
-  if (X < 3.6 && Y > 1.5 && Y < 4.8) return activity('Rest');
-  if (X < 3.8 && Y >= 4.8) return activity('Read');
-  if (state.layout !== 'open' && X > 7.1 && Y >= 2 && Y < 4) return activity('Food');
-  if (Y < 2 && X >= 5.5) return activity(X > 7 ? 'Water' : 'Food');
-  if (Y < 2) return activity('Focus');
-  if (X > 7.5 && Y > 4) return activity('Movement');
-  act('', [Math.max(3.9, Math.min(8.5, X)), Math.max(2.2, Math.min(8.5, Y))]);
-});
 requestAnimationFrame(animate);
 
 function portrait() {
