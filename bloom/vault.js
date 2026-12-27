@@ -196,7 +196,7 @@ async function lockNow() {
 }
 async function setLock(f) {
   let v = formData(f);
-  if (v.secret !== v.again) return alert('Passphrases do not match.');
+  if (v.secret !== v.again) return toast('Those two passphrases don’t match.');
   await queue;
   let k = await derive(v.secret),
     rows = [];
@@ -216,7 +216,7 @@ function vaultMenu() {
     `<div class=stack><small id=syncStatus>${esc(syncState)}</small>
 ${auth ? '<button onclick="syncCloud(true)">Sync now</button><button onclick="cloudHistory()">Cloud history</button><button onclick="disconnect()">Disconnect on this device</button>' : '<button class=primary onclick="login()">Connect encrypted sync</button>'}
 ${localKey ? '<button onclick="lockNow()">Lock now</button><small>Locks after five minutes away or when reopened.</small>' : '<details><summary>Lock this device</summary><form onsubmit="event.preventDefault();setLock(this)"><p>Encrypt this local copy and its history. A lost passphrase cannot be reset.</p><input name=secret required type=password minlength=12 placeholder="At least 12 characters"><input name=again type=password required placeholder="Repeat passphrase"><button>Enable lock</button></form></details>'}
-<button onclick="versions()">Undo & recovery</button><button onclick="if(confirm(\'Save an unencrypted copy including private notes and photos?\'))backup()">Export backup</button>
+<button onclick="versions()">Undo & recovery</button><button onclick="ask(\'Save a copy anyone can open? It includes your private notes and photos.\',\'Save copy\').then(ok=>ok&&backup())">Export backup</button>
 <label>Restore a backup<input type=file accept=".json" onchange="restore(this.files[0])"></label><button onclick="modal.close();go(today())">Return to today</button></div>`,
   );
 }
@@ -224,13 +224,13 @@ async function restore(file) {
   if (!file) return;
   try {
     let x = normalize(JSON.parse(await file.text()));
-    if (confirm('Replace current Bloom data with this backup?')) {
+    if (await ask('Replace everything in Bloom with this backup?', 'Replace', { risky: true })) {
       lastStamp = 0;
       db = x;
       change();
     }
   } catch {
-    alert('Invalid backup. No changes made.');
+    toast('That file isn’t a Bloom backup. Nothing changed.');
   }
 }
 function versions() {
@@ -241,7 +241,7 @@ function versions() {
 }
 async function rewind(i) {
   await queue;
-  if (!historyRows[i] || !confirm('Restore this version?')) return;
+  if (!historyRows[i] || !(await ask('Go back to this version? It replaces what you have now.', 'Go back', { risky: true }))) return;
   let raw = await unwrap(historyRows[i].value, localKey);
   lastStamp = 0;
   db = normalize(JSON.parse(raw));
@@ -299,7 +299,7 @@ async function connect(form, mode) {
       } catch {
         throw Error('The sync passphrase does not unlock this backup.');
       }
-    if (!r && !confirm('Create your first encrypted backup? Keep your sync passphrase safe.')) return;
+    if (!r && !(await ask('Create your first encrypted backup? Keep your sync passphrase safe. It can’t be reset.', 'Create backup'))) return;
     auth = a;
     cloudKey = k;
     owner = a.user.id;
@@ -406,7 +406,7 @@ async function cloudHistory() {
         list(
           rows,
           (r) =>
-            `<button onclick="if(confirm('Restore this cloud version?'))pull(${Number(r.revision)},true).catch(()=>toast('Restore failed'))">${new Date(r.saved_at).toLocaleString()}</button>`,
+            `<button onclick="ask('Replace this device’s copy with the cloud version?','Restore',{risky:true}).then(ok=>ok&&pull(${Number(r.revision)},true)).catch(()=>toast('Restore failed'))">${new Date(r.saved_at).toLocaleString()}</button>`,
         ) +
         '</div>',
     );

@@ -176,7 +176,7 @@ function writeHabit(f, i) {
   let v = formData(f),
     days = new FormData(f).getAll('days').map(Number);
   if (!days.length || days.length < +v.week || !v.title.trim())
-    return alert('Enter a name and select enough days for the target.');
+    return toast('Enter a name and select enough days for the target.');
   let h = db.habits[i] || { id: Date.now(), start: day };
   Object.assign(h, {
     name: v.title.trim(),
@@ -262,18 +262,28 @@ function balance() {
     );
   })}</div></div><button class=wide onclick="wellness()">Wellness check-in</button></section>`;
 }
-function clearBloom(id) {
-  if (id===0 || id===2) {
-    if(!confirm('Clear '+(id===0?'water':'sleep')+' for '+day+'?'))return;
-    if(id===0)d.water=0;
-    else delete d.sleep;
-    sync(id,false);
+async function clearBloom(id) {
+  let s = day,
+    when = s === today() ? 'today' : date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  if (id === 0 || id === 2) {
+    if (!(await ask(`Clear ${id === 0 ? 'water' : 'sleep'} for ${when}?`, 'Clear', { risky: true }))) return;
+    let x = entry(s);
+    if (id === 0) x.water = 0;
+    else delete x.sleep;
+    x.done = x.done.filter((n) => n !== id);
   } else {
-    if(!confirm('Clear '+day+' including check-ins, habits, journal text and daily photos? Keep other dates, goals and Book Nook. Connected apps may restore workout or planner data.'))return;
-    db.days[day]={done:[],water:0,skipNook:true};
+    if (
+      !(await ask(
+        `Clear everything logged for ${when}? That covers check-ins, habits, journal text and photos. Other days, goals and Book Nook stay. Connected apps may bring back workouts or planner notes.`,
+        'Clear the day',
+        { risky: true },
+      ))
+    )
+      return;
+    db.days[s] = { done: [], water: 0, skipNook: true };
   }
   change();
-  toast('Cleared · Settings → Undo & recovery');
+  toast('Cleared. To undo, open Settings, then Undo & recovery');
 }
 let sharedAgenda=[];
 addEventListener('message',event=>{

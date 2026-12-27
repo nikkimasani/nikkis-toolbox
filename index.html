@@ -11,6 +11,13 @@
 <meta name="description" content="Nikki Masani, product builder. A portfolio of web apps I designed, built, and shipped.">
 <meta property="og:title" content="Nikki Masani, product builder">
 <meta property="og:description" content="A portfolio of web apps I designed, built, and shipped.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolbox-nine-eta.vercel.app/">
+<meta property="og:image" content="https://toolbox-nine-eta.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nikki Masani, product builder, with a color band and eight app icons">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
@@ -223,6 +230,17 @@ body.viewing-app{overflow:hidden}
 #agendaHub input[type=checkbox]{width:18px;height:18px;margin-right:10px;vertical-align:middle}
 #agendaHub summary,#agendaHub a{color:#185185;cursor:pointer;font-weight:600;padding:8px 0;text-decoration:underline}
 #agendaHub button:disabled{opacity:.5}
+.see-all{display:block;width:100%;min-height:56px;border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--ink);font:600 17px var(--body);cursor:pointer}
+.see-all:hover{border-color:var(--ink)}
+body.all-open .see-all,body.launcher .see-all{display:none}
+body:not(.launcher):not(.all-open) main.grid,body:not(.launcher):not(.all-open) .launcher-tools .category-select{display:none}
+.feature:nth-child(n+4),.feature:nth-child(n+4):nth-child(even){grid-template-columns:150px minmax(0,1fr);min-height:0}
+.feature:nth-child(n+4) .feature-art{order:0;min-height:150px}.feature:nth-child(n+4) .feature-art img{width:72px}
+.feature:nth-child(n+4) .feature-copy{padding:20px 24px;gap:8px}.feature:nth-child(n+4) h3{font-size:1.4rem}
+@media(min-width:900px){.features{grid-template-columns:1fr 1fr}.feature:nth-child(-n+3){grid-column:1/-1}.feature:nth-child(8):last-child{grid-column:1/-1}}
+@media(max-width:760px){.feature,.feature:nth-child(even),.feature:nth-child(n+4),.feature:nth-child(n+4):nth-child(even){grid-template-columns:100px minmax(0,1fr);min-height:0}
+ .feature .feature-art,.feature:nth-child(n+4) .feature-art{min-height:100%}.feature .feature-art img,.feature:nth-child(n+4) .feature-art img{width:58px}
+ .feature .feature-copy,.feature:nth-child(n+4) .feature-copy{padding:18px;gap:8px}.feature h3,.feature:nth-child(n+4) h3{font-size:1.3rem}.feature .visit{display:none}.features{gap:12px}}
 </style>
 <style>
 /* Per-app accent colors (one rule per app; add new apps here) */
@@ -327,7 +345,8 @@ body.viewing-app{overflow:hidden}
       <div class="recent-shell" id="recentApps"></div>
     </section>
 <div id="empty" hidden role="status">No matching apps. <button type="button" class="filter" id="reset">Clear filters</button></div>
-<main class="grid" aria-label="Projects">
+<button type="button" class="see-all portfolio-only" id="seeAll" aria-expanded="false" aria-controls="allProjects">See all projects</button>
+<main class="grid" id="allProjects" aria-label="Projects">
 <a class="card tradelab" href="https://tradehub-sooty.vercel.app/" data-key="1" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 01</span><span class="card-glyph"><img src="/marks/tradelab.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Nikki's TradeLab</div><p class="card-desc">Practice paper trades, size positions and review your profit and loss alongside charts and market news.</p><span class="card-cta">Open TradeLab <span class="arrow">→</span></span></div></a>
 <a class="card booknook" href="/reader/" data-key="2" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 02</span><span class="card-glyph"><img src="/marks/booknook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">The Book Nook</div><p class="card-desc">Organize your shelves, read EPUBs and discuss your next pick with the book club.</p><span class="card-cta">Open Book Nook <span class="arrow">→</span></span></div></a>
 <a class="card pmp" href="https://pmp-dashboard-one.vercel.app" data-key="3" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 03</span><span class="card-glyph"><img src="/marks/pmp.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">PMP Boot Camp</div><p class="card-desc">Plan your PMP study sessions, practice with quizzes and revisit concepts with flashcards.</p><span class="card-cta">Open Boot Camp <span class="arrow">→</span></span></div></a>
@@ -396,7 +415,7 @@ const PORTFOLIO = {
   bloom:{cat:'Everyday'}, daybook:{cat:'Everyday'}, booknook:{cat:'Everyday'}, bodycompass:{cat:'Everyday'}, wtm:{cat:'Everyday'}, nikkiscloset:{cat:'Everyday'}, downtowneats:{cat:'Everyday'}, bayareaeats:{cat:'Everyday'}, pluggedin:{cat:'Everyday'}, stovecard:{cat:'Everyday'}, whichride:{cat:'Everyday'}, tapstudio:{cat:'Everyday'}, pocketbook:{cat:'Everyday'}, gameparlor:{cat:'Everyday'},
   streamvault:{cat:'Everyday', private:true},
 };
-const FEATURED = ['meetingnotes','workbench','downtowneats'];
+const FEATURED = ['meetingnotes','workbench','downtowneats','careerarsenal','wtm','pipkin','whichride','pluggedin'];
 const CATEGORY_ORDER = ['Work & PM','AI','Data & analytics','Learning','Creative','Everyday','More'];
 const MODE_KEY = 'toolbox-mode-v1';
 const TOOLBOX_RECENT_KEY = 'toolbox-recent-apps-v1';
@@ -577,6 +596,8 @@ function enhanceCards(){
     if(info.credit){const c=document.createElement('p');c.className='card-credit';c.textContent=info.credit;card.querySelector('.card-body').insertBefore(c,card.querySelector('.card-cta'))}
   });
 }
+// The portfolio opens on eight apps; the full list is one press away.
+function showAll(){document.body.classList.add('all-open');document.getElementById('seeAll').setAttribute('aria-expanded','true')}
 function renderBand(){
   const band=document.getElementById('band');const label=document.getElementById('bandLabel');const def=label.textContent;
   const pub=cards().filter(c=>!c.classList.contains('is-private'));
@@ -588,10 +609,11 @@ function renderBand(){
     const show=()=>{label.replaceChildren();const s=document.createElement('strong');s.textContent=nameOf(card);label.append(s,' '+infoFor(card).cat)};
     chip.addEventListener('mouseenter',show);chip.addEventListener('focus',show);
     chip.addEventListener('mouseleave',()=>label.textContent=def);chip.addEventListener('blur',()=>label.textContent=def);
-    chip.addEventListener('click',e=>{e.preventDefault();currentCat='All';applyFilters();card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1400)});
+    chip.addEventListener('click',e=>{e.preventDefault();showAll();currentCat='All';applyFilters();card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1400)});
     band.append(chip);
   });
-    document.getElementById('appCountLine').textContent=`Explore ${pub.length} projects below.`;
+    document.getElementById('appCountLine').textContent=`Eight to start with, ${pub.length} in all.`;
+  document.getElementById('seeAll').textContent=`See all ${pub.length} projects`;
 }
 function renderFeatures(){
   const box=document.getElementById('features');box.replaceChildren();
@@ -636,6 +658,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   setInterval(()=>{if(isLauncher())tickClock()},30000);
 
   document.getElementById('modeToggle').addEventListener('click',()=>setMode(!isLauncher(),true));
+  document.getElementById('seeAll').addEventListener('click',()=>{showAll();document.querySelector('main.grid .card:not(.is-private)')?.focus({preventScroll:true})});
+  if(/^#project-/.test(location.hash))showAll();
   document.getElementById('filters').addEventListener('change',e=>{currentCat=e.target.value;applyFilters()});
   document.getElementById('appSearchInput').addEventListener('input',applyFilters);
   document.getElementById('appHome').addEventListener('click',showHome);

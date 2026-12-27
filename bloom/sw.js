@@ -1,4 +1,4 @@
-const cacheName = 'bloom-dusk-v22',
+const cacheName = 'bloom-dusk-v23',
   root = self.registration.scope;
 const files = [
   'index.html',

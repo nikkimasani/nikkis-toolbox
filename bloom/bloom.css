@@ -525,3 +525,94 @@ canvas {
     padding: 7px 8px;
   }
 }
+.ask {
+  max-width: 420px;
+  width: calc(100% - 32px);
+  margin: auto;
+}
+.ask p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 4px 0 18px;
+}
+.ask input {
+  width: 100%;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.ask .row button {
+  flex: 1;
+  min-height: 48px;
+  font-size: 16px;
+}
+.risky {
+  background: #ffb3b8;
+  color: #3c1219;
+}
+label {
+  min-height: 44px;
+}
+label:has(> input[type='checkbox']) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+input[type='checkbox'] {
+  width: 26px;
+  height: 26px;
+}
+.between label:has(> input[name='days']) {
+  flex-direction: column;
+  min-width: 36px;
+}
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+.quiet {
+  color: #cbc3dd;
+  margin: 4px 0 18px;
+}
+.lead {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.good {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.monthdots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  gap: 5px;
+  margin: 6px 0 14px;
+}
+.monthdots i {
+  aspect-ratio: 1;
+  border-radius: 7px;
+}
+.monthpics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.monthpics img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .heat {
+    grid-auto-columns: 28px;
+  }
+  .consistency .heat button {
+    max-height: 28px;
+    min-height: 24px;
+  }
+}
+.row button {
+  min-width: 44px;
+}
