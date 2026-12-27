@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v26';
+const CACHE='toolbox-portfolio-v27';
 const marks=[
   '/reading-room/favicon.svg',
   "/marks/bloom.svg",
@@ -39,7 +39,7 @@ const marks=[
   "/marks/worldmonitor.svg",
   "/marks/wtm.svg"
 ];
-const assets=new Set([...marks,'/agenda.js','/agenda-worker.js','/ical.min.js','/manifest.json','/icon-192.svg','/icon-512.svg','/icon-maskable.svg']);
+const assets=new Set([...marks,'/studio/','/studio/studio.js','/studio/studio.css','/agenda.js','/agenda-worker.js','/ical.min.js','/manifest.json','/icon-192.svg','/icon-512.svg','/icon-maskable.svg']);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.add(new Request('/index.html',{cache:'reload'}));
@@ -65,7 +65,7 @@ self.addEventListener('fetch',event=>{
   if(!home&&!registry&&!assets.has(url.pathname))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    const key=home?'/index.html':req;
+    const key=url.pathname==='/studio/'?'/studio/':home?'/index.html':req;
     const saved=await cache.match(key);
     if(saved&&!home&&!registry)return saved;
     try{
