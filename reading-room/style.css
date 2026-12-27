@@ -214,3 +214,16 @@ footer{font-size:.8rem}.title.sub{margin:5px 0 24px}.sub .buttons{gap:6px}.sub .
 .hosts .btn{padding:7px 13px;min-height:36px}
 .welcome .intro{width:53%}.welcome .intro p{max-width:415px;margin:13px 0 21px;line-height:1.45}
 @media(max-width:740px){.hero.welcome,.welcome .intro{width:100%;display:block}.welcome .art{opacity:.2}.welcome h1{font-size:1.84rem}.welcome .intro p{max-width:85%}}
+
+header{padding-top:env(safe-area-inset-top,0px)}
+main.wrap{padding-bottom:calc(42px + env(safe-area-inset-bottom,0px))}
+.libraryName{display:flex;align-items:center;gap:15px}
+.picker{position:relative;overflow:hidden}
+.picker input[type=file]{display:block;position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;margin:0}
+.picker:focus-within{outline:3px solid #ae6991;outline-offset:3px}
+details summary{color:var(--wine);cursor:pointer}
+details textarea{margin:12px 0}
+@media(max-width:1080px){.title:has(.libraryName){flex-wrap:wrap}.libraryName{flex:1;min-width:242px}}
+@media(max-width:740px){.libraryName{justify-content:space-between}.header{padding-top:12px}.tools .add{white-space:nowrap}.libraryName .btn{min-height:40px}}
+@media(max-width:450px){.brand{font-size:1.25rem;gap:4px}.brand svg{width:30px}.header .add{padding-inline:10px}.header{flex-wrap:wrap}}
+@supports (-webkit-touch-callout:none){@media(max-width:740px){header{padding-top:max(env(safe-area-inset-top,0px),12px)}}}
