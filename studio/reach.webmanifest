@@ -1,0 +1,19 @@
+{
+  "name": "Career Desk",
+  "short_name": "Career Desk",
+  "description": "Track contacts, draft follow-ups and measure AI mentions.",
+  "id": "/studio/?app=reach",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=reach",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#946019",
+  "icons": [
+    {
+      "src": "/studio/reach.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Watchtower",
+  "short_name": "Watchtower",
+  "description": "Compare public pages, track releases and review weekly changes.",
+  "id": "/studio/?app=watch",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=watch",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#16685f",
+  "icons": [
+    {
+      "src": "/studio/watch.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

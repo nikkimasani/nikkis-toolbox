@@ -1,0 +1,19 @@
+{
+  "name": "Morning Brief",
+  "short_name": "Morning Brief",
+  "description": "Hear your calendar, priorities and follow-ups in one daily briefing.",
+  "id": "/studio/?app=brief",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=brief",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#b65029",
+  "icons": [
+    {
+      "src": "/studio/brief.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

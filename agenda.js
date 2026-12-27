@@ -17,7 +17,7 @@
  <div id="agList"></div>`;
  document.body.append(box);
  const q=s=>box.querySelector(s);
- const apps={daybook:'Daybook',bloom:'Bloom',meetingnotes:'Recapp',wtm:'WTM',hobonichi:'Hobonichi',booknook:'Book Nook',bodycompass:'Body Compass',projectmanager:'Project Manager',nikkiscloset:'Vesti'};
+ const apps={brief:'Morning Brief',daybook:'Daybook',bloom:'Bloom',meetingnotes:'Recapp',wtm:'WTM',hobonichi:'Hobonichi',booknook:'Book Nook',bodycompass:'Body Compass',projectmanager:'Project Manager',nikkiscloset:'Vesti'};
  const key='toolbox.agenda.1';
  let prefs={feeds:[],off:[]}, busy=false,last=0;
  const lists=new Map(), status=q('#agStatus');
@@ -43,7 +43,7 @@
      const card=cardForId(panel.dataset.appId),frame=panel.querySelector('iframe');
      if(!card||!frame)continue;
      const k=appKey(card);
-     if(!['daybook','bloom'].includes(k)||new URL(frame.src).origin!==location.origin)continue;
+     if(!['daybook','bloom','brief'].includes(k)||new URL(frame.src).origin!==location.origin)continue;
      frame.contentWindow.postMessage({type:'toolbox-agenda',events:enabled(k)?events:[]},location.origin);
    }
  }
@@ -138,6 +138,9 @@
  document.getElementById('calendarHome').onclick=display;
  document.getElementById('calendarTab').onclick=display;
  addEventListener('message',e=>{
+   if(e.origin===location.origin&&e.data?.type==='studio-open'&&['recall','vision','brief','watch','reach','folio','words'].includes(e.data.app)&&Array.from(document.querySelectorAll('.app-panel iframe')).some(f=>f.contentWindow===e.source&&new URL(f.src).pathname==='/studio/')){
+     const card=document.querySelector('.card.'+e.data.app);if(card)openApp(card);return
+   }
    if(e.origin===location.origin&&e.data?.type==='agenda-ready'&&Array.from(document.querySelectorAll('.app-panel iframe')).some(f=>f.contentWindow===e.source))send();
  });
  addEventListener('storage',e=>{if(e.key===key){load();lists.clear();draw();send();refresh()}});
