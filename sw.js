@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v31';
+const CACHE='toolbox-portfolio-v32';
 const marks=[
   '/reading-room/favicon.svg',
   "/marks/bloom.svg",
@@ -67,7 +67,7 @@ self.addEventListener('fetch',event=>{
     const cache=await caches.open(CACHE);
     const key=url.pathname==='/studio/'?'/studio/':home?'/index.html':req;
     const saved=await cache.match(key);
-    if(saved&&!home&&!registry)return saved;
+    if(saved&&!home&&!registry&&!url.pathname.startsWith('/studio/'))return saved;
     try{
       const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
       if(!response.ok)return response.status>=500&&saved?saved:response;

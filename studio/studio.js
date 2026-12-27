@@ -37,7 +37,7 @@ list=(arr,fn,msg='Nothing here yet.')=>arr.length?arr.map(fn).join(''):'<small>'
 const actions={},forms={},views={};
 views.home=()=>'<div class="tools">'+apps.map(a=>'<a class="tool" href="?app='+a[0]+'" style="--a:'+a[4]+'"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+a[5]+'"/></svg><b>'+html(a[1])+'</b><small>'+html(a[3])+'</small></a>').join('')+'</div>';
 function render(){
- main.innerHTML=views[id]();
+ originDraft=get(new URLSearchParams(location.search).get('from')); main.innerHTML=views[id]();
  if(id==='vision')ink();if(id==='folio')preview();if(id==='brief')briefText();bindStudio()
 }
 function done(msg='Saved'){dialog.close();render();toast(msg)}
@@ -276,7 +276,7 @@ if(id==='recall'){
  document.addEventListener('drop',async e=>{e.preventDefault();scene.classList.remove('dragging');let files=[...e.dataTransfer.files];if(!files.length||files.some(f=>!/[.](pdf|txt|md|csv|json|docx|xlsx|vtt|srt)$/i.test(f.name)))return toast('Choose supported document files.');try{await forms.import({},'',{elements:{files:{files}}})}catch(err){fail(err)}})
 }
 actions.continueDraft=k=>{location.assign('?app=words&from='+encodeURIComponent(k))};
-const originDraft=get(new URLSearchParams(location.search).get('from'));
+let originDraft={};
 views.words=()=>lead('Writing desk','In My Words',button('My voices','tab',1))+
  tabs('Write','Voice profiles','Draft drawer')+(tab===1?legacy.words().split('</nav>')[1]:tab===2?'<div class="archive">'+list(items('draft'),r=>'<div class="paper"><h3>'+html(r.title)+'</h3>'+copy(r.body.slice(0,130))+row(button('Continue','continueDraft',r.id)+button('Read','draft',r.id)+remove(r.id))+'</div>','Your saved drafts will appear here.')+'</div>':
  '<div class="editor"><form data-form="compose"><div class="row">'+select('Writing as','voice',[['','Everyday'],...items('voice').map(r=>[r.id,r.name])])+select('Create','format',['LinkedIn','Reel script','Email','Carousel','Stories','Bio','Full content pack'].map(t=>[t,t]))+'</div>'+
