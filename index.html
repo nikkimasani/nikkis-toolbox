@@ -92,10 +92,14 @@ h2{font-family:var(--display);font-weight:600;font-size:clamp(1.8rem,3.6vw,2.6re
 .visit{font-weight:600}
 
 /* filters */
-.category-select{min-height:46px;max-width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:0 10px;cursor:pointer}
-.category-select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.filter{font:inherit;font-size:14px;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:7px 14px;cursor:pointer}
+/* One row of category bars; on a phone it scrolls sideways instead of wrapping. */
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 24px;padding:1px 0}
+.filters::-webkit-scrollbar{display:none}
+.filter{flex:0 0 auto;font:inherit;font-size:14px;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.filter .n{color:var(--faint);margin-left:4px}
 .filter:hover{color:var(--ink)}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filter[aria-pressed="true"] .n{color:inherit;opacity:.65}
 
 /* ---------- project cards (markup shared with the launcher) ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -141,9 +145,7 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
 body.launcher .launcher-only{display:block}
 body.launcher .portfolio-only{display:none}
 body.launcher .card.is-private:not(.is-hidden){display:flex}
-body.launcher .card-num{display:inline}
-body.launcher .card-cta{display:inline-flex;gap:6px;margin-top:14px;font-size:14px;font-weight:600}
-body.launcher .card-domain{display:none}
+/* The launcher uses the portfolio's cards: no number or "Open" line, domain shown. */
 .launch-head{padding:40px 0 20px;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 body.launcher .launch-head{display:flex}
 .launch-head h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:-.04em;line-height:1}
@@ -152,13 +154,14 @@ body.launcher .launch-head{display:flex}
 .launcher-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:24px}
 .launcher-tools input,.launcher-tools .recent-shell{display:none}
 body.launcher .launcher-tools input{display:block;min-width:0}
-body.launcher .launcher-tools .recent-shell:not(:empty){display:flex;grid-column:1/-1}
+body.launcher .launcher-tools .recent-shell:not(:empty){display:flex}
 body.launcher .launcher-tools h2{display:none}
-@media(max-width:480px){.category-select{padding:0 5px}}
-body.launcher .launcher-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+body.launcher .launcher-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}
 .launcher-tools input{width:100%;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 15px;font:inherit}
-.recent-shell{display:flex;gap:8px;flex-wrap:wrap}
-.recent-pill{font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.recent-shell{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.recent-shell::-webkit-scrollbar{display:none}
+.recent-label{flex:0 0 auto;font-size:12px;color:var(--faint);margin-right:2px}
+.recent-pill{flex:0 0 auto;font-size:12px;line-height:1.2;border:1px solid var(--rule);border-radius:999px;padding:4px 10px;text-decoration:none;color:var(--muted);background:var(--surface)}
 .card-credit{font-size:12px;line-height:1.4;color:var(--muted);margin:6px 0 0}
 .private-pill{font-size:12px;color:var(--muted);margin-left:6px}
 body.launcher #projects{border-top:0;padding-top:0}
@@ -342,9 +345,9 @@ body.all-open .see-all,body.launcher .see-all{display:none}
     <section class="launcher-tools" aria-label="Find apps">
       <h2 id="projectsTitle">All projects</h2>
       <input id="appSearchInput" type="search" aria-label="Search apps" placeholder="Search apps">
-      <select class="category-select" id="filters" aria-label="Filter by category"></select>
       <div class="recent-shell" id="recentApps"></div>
     </section>
+    <div class="filters" id="filters" role="group" aria-label="Filter apps by category"></div>
 <div id="empty" hidden role="status">No matching apps. <button type="button" class="filter" id="reset">Clear filters</button></div>
 <button type="button" class="see-all portfolio-only" id="seeAll" aria-expanded="false" aria-controls="allProjects">See all projects</button>
 <main class="grid" id="allProjects" aria-label="Projects">
@@ -442,7 +445,7 @@ function safeSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 /* ---------- launcher (private) behavior, carried over from the original toolbox ---------- */
 function readRecentApps(){try{const p=JSON.parse(safeGet(TOOLBOX_RECENT_KEY)||'[]');return Array.isArray(p)?p.filter(i=>i&&typeof i.href==='string').slice(0,5):[]}catch{return[]}}
 function writeRecentApp(card){const next=readRecentApps().filter(i=>i.href!==card.href);next.unshift({href:card.href,name:nameOf(card)});safeSet(TOOLBOX_RECENT_KEY,JSON.stringify(next.slice(0,3)));renderRecentApps()}
-function renderRecentApps(){const shell=document.getElementById('recentApps');const recent=readRecentApps().filter(i=>i&&cards().some(c=>c.href===i.href&&!pinned.has(appKey(c))));shell.replaceChildren();recent.forEach(item=>{const card=cards().find(c=>c.href===item.href);const a=document.createElement('a');a.className='recent-pill';a.href=item.href;a.target='_blank';a.rel='noopener';a.textContent='Recent: '+(card?nameOf(card):item.name);shell.append(a)})}
+function renderRecentApps(){const shell=document.getElementById('recentApps');const recent=readRecentApps().filter(i=>i&&cards().some(c=>c.href===i.href&&!pinned.has(appKey(c))));shell.replaceChildren();recent.forEach(item=>{const card=cards().find(c=>c.href===item.href);const a=document.createElement('a');a.className='recent-pill';a.href=item.href;a.target='_blank';a.rel='noopener';a.textContent=card?nameOf(card):item.name;shell.append(a)});if(shell.children.length){const l=document.createElement('span');l.className='recent-label';l.textContent='Recent';shell.prepend(l)}}
 /* ---------- open-app tabs ---------- */
 // Apps open as tabs inside this page. Home keeps them open; the back button returns Home instead of leaving.
 // Cards marked (sign-in, drawing, or touch issues when embedded) and plain-http apps open in a real browser tab.
@@ -573,15 +576,16 @@ function applyFilters(){
     card.classList.toggle('is-hidden',!(okCat&&okTerm));
   });
   document.getElementById('empty').hidden=cards().some(c=>available(c)&&!c.classList.contains('is-hidden'));
-  document.getElementById('filters').value=currentCat;
+  document.querySelectorAll('#filters .filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===currentCat)));
 }
 function renderFilters(){
   const visible=cards().filter(c=>isLauncher()||!c.classList.contains('is-private'));
   const counts={};visible.forEach(c=>{const k=infoFor(c).cat;counts[k]=(counts[k]||0)+1});
   const box=document.getElementById('filters');box.replaceChildren();
   ['All',...CATEGORY_ORDER.filter(c=>counts[c])].forEach(cat=>{
-    const label=cat==='All'?'All apps':cat==='Data & analytics'?'Analytics':cat;
-    box.add(new Option(label,cat));
+    const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.cat=cat;
+    b.innerHTML='<span></span><span class="n"></span>';b.firstChild.textContent=cat;b.lastChild.textContent=cat==='All'?visible.length:counts[cat];
+    b.addEventListener('click',()=>{currentCat=cat;applyFilters()});box.append(b);
   });
   if(!counts[currentCat])currentCat='All';
   applyFilters();
@@ -598,8 +602,9 @@ function enhanceCards(){
     const meta=document.createElement('div');meta.className='card-meta';
     const tag=document.createElement('span');tag.className='tag';tag.textContent=info.cat;meta.append(tag);
     const extra=document.createElement('span');
-    const d=domainOf(card.href);
-    extra.className=d&&!info.note?'card-domain':'card-note';extra.textContent=info.note||d||'Local app';
+    // Apps served from the toolbox itself would only repeat the toolbox's own address.
+    const d=new URL(card.href,location.href).origin===location.origin?'':domainOf(card.href);
+    extra.className=d&&!info.note?'card-domain':'card-note';extra.textContent=info.note||d||'';if(!extra.textContent)extra.hidden=true;
     meta.append(extra);
     if(info.private){const p=document.createElement('span');p.className='private-pill';p.textContent='Hidden from portfolio';meta.append(p)}
     card.querySelector('.card-body').insertBefore(meta,card.querySelector('.card-cta'));
@@ -671,7 +676,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('modeToggle').addEventListener('click',()=>setMode(!isLauncher(),true));
   document.getElementById('seeAll').addEventListener('click',()=>{showAll();document.querySelector('main.grid .card:not(.is-private)')?.focus({preventScroll:true})});
   if(/^#project-/.test(location.hash))showAll();
-  document.getElementById('filters').addEventListener('change',e=>{currentCat=e.target.value;applyFilters()});
   document.getElementById('appSearchInput').addEventListener('input',applyFilters);
   document.getElementById('appHome').addEventListener('click',showHome);
   addEventListener('popstate',e=>{
