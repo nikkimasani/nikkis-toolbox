@@ -1,0 +1,19 @@
+{
+  "name": "Vision Book",
+  "short_name": "Vision Book",
+  "description": "Build a photo board and plan three daily steps toward your goals.",
+  "id": "/studio/?app=vision",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=vision",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#863d4c",
+  "icons": [
+    {
+      "src": "/studio/vision.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

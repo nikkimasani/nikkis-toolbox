@@ -1,0 +1,19 @@
+{
+  "name": "Recall",
+  "short_name": "Recall",
+  "description": "Search notes, compare sources and listen to saved passages.",
+  "id": "/studio/?app=recall",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=recall",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#325694",
+  "icons": [
+    {
+      "src": "/studio/recall.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

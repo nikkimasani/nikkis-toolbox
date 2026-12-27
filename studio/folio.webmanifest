@@ -1,0 +1,19 @@
+{
+  "name": "Portfolio",
+  "short_name": "Portfolio",
+  "description": "Preview and export a personal website with selected projects.",
+  "id": "/studio/?app=folio",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=folio",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#304653",
+  "icons": [
+    {
+      "src": "/studio/folio.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

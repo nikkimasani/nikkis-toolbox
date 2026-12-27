@@ -1,0 +1,19 @@
+{
+  "name": "In My Words",
+  "short_name": "In My Words",
+  "description": "Create voice profiles and turn one idea into posts, scripts and emails.",
+  "id": "/studio/?app=words",
+  "scope": "/studio/",
+  "start_url": "/studio/?app=words",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#795099",
+  "icons": [
+    {
+      "src": "/studio/words.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
