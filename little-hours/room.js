@@ -493,7 +493,9 @@ const slowMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let roam = !slowMotion.matches,
   nextStroll = performance.now() + 1600,
   excursion = 0,
-  facing = 1;
+  headingX = 1,
+  headingY = 0,
+  travelPixels = 0;
 let selectedTool = null,
   selectedLabel = '',
   lastMotion = '',
@@ -773,9 +775,19 @@ function updateMotion(now) {
     if (seg) {
       let { a, p: b, to, length } = seg,
         amount = 1 - (to - dist) / length;
+      const prev = project(...here);
       here = a.map((x, i) => x + (b[i] - x) * amount);
-      let dx = b[0] - a[0] - (b[1] - a[1]);
-      if (dx) facing = Math.sign(dx);
+      const next = project(...here),
+        start = project(...a),
+        finish = project(...b);
+      const dx = finish[0] - start[0],
+        dy = finish[1] - start[1],
+        len = Math.hypot(dx, dy);
+      if (len > 0.001) {
+        headingX = dx / len;
+        headingY = dy / len;
+      }
+      travelPixels += Math.hypot(next[0] - prev[0], next[1] - prev[1]);
     }
     if (p >= 1) {
       here = walk.end;
@@ -926,8 +938,12 @@ function avatar(t, moving) {
   c.translate(x, y);
   oval(0, 1, 25, 7, '#52342142');
   if (moving) {
-    c.translate(facing * 2, -Math.abs(step) * 6);
-    c.rotate(0.06 * step + 0.075 * facing);
+    const companion = c !== g,
+      vx = companion ? 1 : headingX,
+      vy = companion ? 0 : headingY;
+    drawWalker(companion ? t * 13 : (travelPixels * Math.PI) / 22, vx, vy, skin, hair, top, pajamas);
+    c.restore();
+    return;
   }
   if (pose === 'Dance') {
     c.translate(Math.sin(t * 5) * 12, -Math.abs(Math.sin(t * 5)) * 13);
@@ -1117,7 +1133,7 @@ function animate(now) {
     oval(x, y, 13, 6, '#295772');
     oval(x, y, 7, 3, 'white');
   }
-  avatar(t, !!walk);
+  avatar(t, !!walk && walk.total > 0.03);
   effects(t);
   let playing = now < petting;
   let [px, py] = project(7.4, 7.4);
@@ -1181,4 +1197,119 @@ function portrait() {
     c = previous;
     pose = activity;
   }
+}
+
+// A full gait covers 44 screen units. During the support half of each
+// stride the planted shoe travels back relative to the advancing hips.
+function drawWalker(phase, vx, vy, skin, hair, shirt, pajamas) {
+  const side = Math.abs(vx),
+    back = vy < -0.18,
+    profile = side > 0.35;
+  const pant = pajamas ? shirt : '#384967',
+    bob = Math.abs(Math.sin(phase)) * 3;
+  c.scale(vx < 0 ? -1 : 1, 1);
+  const far = vy < 0 ? 1 : -1;
+  function limb(i, arm) {
+    const u = (phase / (2 * Math.PI) + (i === 1 ? 0.5 : 0)) % 1;
+    const swing = Math.max(0, Math.sin((u - 0.5) * 2 * Math.PI));
+    const stride = u < 0.5 ? 11 - 44 * u : -11 * Math.cos((u - 0.5) * 2 * Math.PI);
+    const across = i * (1 - side * 0.75);
+    if (arm) {
+      const shoulder = [across * 13 + 2 * side, -56 - bob];
+      const elbow = [across * 16 - stride * side * 0.68, -45 - bob];
+      const hand = [across * 17 - stride * side * 1.24 + 3, -34 - bob - stride * vy * 0.47 - 6 * swing];
+      line(shoulder, elbow, shirt, 11);
+      line(elbow, hand, shirt, 10);
+      blob(...hand, 5, 5, skin);
+    } else {
+      const hip = [across * 8, -34 - bob],
+        foot = [across * 8 + side * stride, -5 + vy * stride * 0.53 - 9 * swing + i * side * 1.7];
+      const knee = [(hip[0] + foot[0]) / 2 + side * (2 + 7 * swing), (hip[1] + foot[1]) / 2];
+      line(hip, knee, pant, 12);
+      line(knee, foot, pant, 11);
+      oval(foot[0] + 3 * side, foot[1], 8 + side * 2, 5, '#fff9ee', -0.22 * swing);
+    }
+  }
+  limb(far, false);
+  limb(-far, false);
+  limb(far, true);
+  c.save();
+  c.translate(0, -bob);
+  const w = 17 - side * 4;
+  path(
+    [
+      [-w + 3, -65],
+      [w, -65],
+      [w, -32],
+      [-w, -32],
+    ],
+    shirt,
+  );
+  oval(0, -32, w, 4, shirt);
+  if (!back) for (let j = 0; j < 3; j++) oval(side * 10, -54 + j * 8, 1.45, 1.45, cream);
+  if (state.outfit === 'Skirt' && !pajamas)
+    path(
+      [
+        [-13, -39],
+        [13, -39],
+        [20, -20],
+        [-20, -20],
+      ],
+      '#263c5c',
+    );
+  c.restore();
+  limb(-far, true);
+  c.translate(3 * side, -85 - bob);
+  if (state.style === 'Long' && !back && profile) oval(-16 * side, -1, 24, 36, hair, 0.13 * Math.sin(phase));
+  if (state.style === 'Bun') blob(-14 * side, -26, 14, 14, hair);
+  if (state.style === 'Pigtails' || state.style === 'Braids')
+    for (let i of [-1, 1]) {
+      if (state.style === 'Pigtails') blob(i * 25 - 6 * side, -5 + 3 * Math.sin(phase), 11, 15, hair);
+      else
+        for (let j = 0; j < 6; j++)
+          blob(i * 22 - 7 * side + 2 * Math.sin(phase + j * 0.7), j * 6, 6, 7, hair);
+    }
+  blob(0, -4, 27, 27, hair);
+  if (state.style === 'Curls')
+    for (let j = 0; j < 10; j++) blob(Math.cos(j * 0.36) * 24, -Math.sin(j * 0.36) * 23, 7, 9, hair);
+  if (back) {
+    if (profile) {
+      oval(21, 4, 6, 12, skin);
+      oval(19, 10, 2, 2, '#ffd06c');
+    }
+    oval(-3, -14, 14, 4, '#ffffff19', -0.25);
+    if (state.style === 'Long') oval(-4 * side, 8, 25, 29, hair);
+    if (state.accessory === 'Bow')
+      for (let i of [-1, 1]) oval(-6 * side + i * 6, 1, 7, 6, '#d65758', i * 0.35);
+    return;
+  }
+  c.translate(side * 9, 0);
+  oval(0, 1, 23 - 4 * side, 23, skin);
+  if (profile) {
+    oval(18, 6, 4, 3, skin);
+    oval(-16, 6, 5, 6, skin);
+    oval(-16, 11, 2, 2, '#ffcc72');
+  }
+  for (const i of profile ? [1] : [-1, 1]) {
+    let eye = profile ? 9 : i * 9;
+    oval(eye, 3, 3, 4, ink);
+    oval(eye + 1, 2, 1, 1, cream);
+    oval(profile ? 3 : i * 14, 9, 4, 2.7, '#ec8a7b99');
+    if (state.accessory === 'Glasses') {
+      c.beginPath();
+      c.arc(eye, 4, 7, 0, 6.29);
+      c.strokeStyle = ink;
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+  }
+  c.beginPath();
+  c.arc(side * 13, 9, 4, 0.28, 2.72);
+  c.strokeStyle = '#8a4636';
+  c.lineWidth = 1.7;
+  c.stroke();
+  oval(-9, -16, 17, 8, hair, -0.65);
+  oval(12, -16, 14, 8, hair, 0.55);
+  if (!state.accessory || state.accessory === 'Clip') line([-18, -14], [-12, -19], '#ffce78', 3);
+  if (state.accessory === 'Bow') for (let i of [-1, 1]) oval(-12 + i * 6, -18, 7, 5, '#d65758', i * 0.35);
 }

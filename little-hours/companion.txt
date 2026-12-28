@@ -23,6 +23,8 @@ $frames = foreach ($entry in ('FRAMES' -split ',')) {
   $bitmap
 }
 $script:dx = 2
+$picture.RenderTransformOrigin = [Windows.Point]::new(0.5,0.5)
+$picture.RenderTransform = [Windows.Media.ScaleTransform]::new(1,1)
 $script:index = 0
 $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(65)
@@ -30,6 +32,7 @@ $timer.Add_Tick({
   if ($window.IsMouseOver) { return }
   $picture.Source = $frames[$script:index]
   $script:index = ($script:index + 1) % 12
+  $picture.RenderTransform.ScaleX = [Math]::Sign($script:dx)
   $window.Left += $script:dx
   if ($window.Left -ge ([Windows.SystemParameters]::WorkArea.Right - 100)) { $script:dx = -2 }
   if ($window.Left -le 0) { $script:dx = 2 }
