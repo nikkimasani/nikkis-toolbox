@@ -616,7 +616,8 @@ function actionSheet() {
       })
         .map(([k, v]) => '<button data-play="' + k + '">' + v + '</button>')
         .join('') +
-      '</div>',
+      '</div><br>' +
+      btn('Routines & queue', 'routines()'),
   );
   dlg.querySelectorAll('[data-play]').forEach((el) => (el.onclick = () => chooseMove(el.dataset.play)));
 }
@@ -641,13 +642,23 @@ function routeSteps(start, end) {
       block(...pos(k).slice(0, 2), w, h);
     if (state.layout !== 'open') {
       block(1.8, 5.1, 2, 0.31);
-      block(6, 1.1, 0.29, 1.38);
+      block(6, 1.85, 0.29, 1.94);
+      block(6.5, 3.7, 0.52, 0.25);
       block(9, 3.7, 1.1, 0.46);
     }
   } else if (roomName === 'Village') {
     block(2, 2, 1.8, 1.8);
     block(7.4, 2, 1.7, 1.7);
     block(2, 7.4, 1.7, 1.7);
+  }
+  if (roomName === 'Bath') {
+    block(1.6, 2.9, 1.1, 1.95);
+    block(6.65, 1.25, 1.8, 1.12);
+  }
+  if (['Closet', 'Library', 'Studio'].includes(roomName)) block(3, 0.6, 2.5, 0.95);
+  if (roomName === 'Balcony') {
+    block(1, 4.6, 0.65, 4.5);
+    block(7, 2.3, 1.25, 1.25);
   }
   const snap = (v) => Math.max(0, Math.min(n - 1, Math.floor(v * 2))),
     first = index(...start.map(snap));
@@ -705,6 +716,10 @@ function routeSteps(start, end) {
 function act(kind, point, automatic = false, label = '', tool = null) {
   selectedTool = tool;
   selectedLabel = label;
+  if (!automatic && !runningStep) itinerary = [];
+  if (kind === 'Pet' && !automatic && !tool && petMode === 'Walk') {
+    point = here[0] < 5 ? [7, 6.7] : [3.8, 6.35];
+  }
   let unit = {
     Rest: 'Bed',
     Focus: 'Desk',
@@ -714,7 +729,12 @@ function act(kind, point, automatic = false, label = '', tool = null) {
     Read: 'Sofa',
     Journal: 'Desk',
   }[kind];
+  if (roomName === 'Home' && ['Fridge', 'Chop'].includes(kind)) {
+    let [u, v] = pos('Kitchen');
+    point = [u + (kind === 'Fridge' ? 0.52 : -0.56), v + 1.52];
+  }
   let end = point ||
+    (roomName === 'Home' ? routineList[kind]?.[1] : null) ||
     { Pet: [6.7, 7.4], Garden: [2.4, 6], Dance: here, People: here }[kind] ||
     (roomName === 'Home' ? places[kind] : [5.3, 4.1]) || [5, 5];
   if (!point && unit && roomName === 'Home' && state.positions?.[unit]) {
@@ -723,7 +743,20 @@ function act(kind, point, automatic = false, label = '', tool = null) {
   }
   end = end.map((v) => Math.max(0.35, Math.min(9.65, v)));
   let path = routeSteps(here, end);
-  if (kind === 'Rest' && roomName === 'Home') path.push(end);
+  if (roomName === 'Home' && ['Rest', 'Read', 'Watch'].includes(kind)) {
+    let [x, y] = pos(kind === 'Rest' ? 'Bed' : 'Sofa');
+    path.push(kind === 'Rest' ? [x + 0.48, y] : [x + 0.34, y]);
+  }
+  // Ease sharp bends inside the free part of the current tile.
+  path = path.flatMap((p, i, a) => {
+    let l = a[i - 1] || here,
+      r = a[i + 1];
+    if (!r) return [p];
+    let mix = (q) => q.map((x, j) => p[j] + Math.max(-0.16, Math.min(0.16, (x - p[j]) * 0.28)));
+    let u = mix(l),
+      v = mix(r);
+    return [u, p.map((x, j) => (2 * x + u[j] + v[j]) / 4), v];
+  });
   let pts = [here, ...path],
     total = 0;
   let segments = path.map((p, i) => {
@@ -749,11 +782,9 @@ function act(kind, point, automatic = false, label = '', tool = null) {
 function updateMotion(now) {
   motionUI();
   if (editing || grabbing || dlg.open) return;
-  if (!walk && roam && now >= nextStroll) {
-    let sequence =
-      roomName === 'Home'
-        ? ['Pet', 'Read', 'Water', 'Movement', 'Focus', 'Food', 'People']
-        : ['People', 'Dance', 'Read', 'Pet'];
+  if (!walk && itinerary.length && (!pose || now >= poseUntil - 7000)) runStep();
+  if (!walk && !itinerary.length && roam && now >= nextStroll) {
+    let sequence = roomName === 'Home' ? dayCycle() : ['People', 'Dance', 'Read', 'Pet'];
     let action = sequence[excursion++ % sequence.length];
     act(
       action,
@@ -808,12 +839,17 @@ function floorPoint(x, y) {
   return [s + d, s - d].map((v) => Math.max(0.35, Math.min(9.65, v)));
 }
 function tapRoom(x, y) {
+  if (worldTap(x, y)) return;
   const [u, v] = project(...here),
-    [px, py] = project(7.4, 7.4);
+    [px, py] = project(...dogAt);
   if (Math.hypot(x - px, y - py + 22) < 36) return useObject('Puppy');
   if (Math.abs(x - u) < 31 && y > v - 114 && y < v - 13)
     return act('People', here, false, 'Customize', customize);
   let target = floorPoint(x, y);
+  if (roomName === 'Bath') {
+    if (target[0] < 3 && target[1] < 5) return doStep('Shower');
+    if (target[0] > 4.6 && target[1] < 2.6) return doStep('Care');
+  }
   if (roomName === 'Home') {
     let obj = locate(x, y);
     if (obj && obj !== 'Rug') return useObject(obj);
@@ -904,17 +940,26 @@ function pup(x, y, t) {
   c.translate(x, y);
   oval(1, 3, 29, 8, '#4b332b33');
   let wag = Math.sin(t * 8) * 0.5;
+  if (dogNap()) c.scale(1, 0.66);
   oval(23, -21, 6, 13, '#fff5da', 0.9 + wag);
   for (let i of [-14, -4, 9, 16]) blob(i, -3, 5, 7, '#fff3db');
   blob(3, -15, 21, 12, '#f7efdf');
-  blob(10, -17, 10, 9, '#a57959');
+  blob(10, -17, 10, 9, ['#a57959', '#434250', '#d99343'][state.fur || 0]);
+  line([-18, -15], [5, -15], ['#cd554a', '#407ea2', '#58a386'][state.collar || 0] || ink, 5);
   c.translate(-9, -25 + Math.sin(t * 2));
   blob(0, 0, 17, 16, '#fff5e7');
   for (let i of [-1, 1]) {
-    oval(i * 14, 0, 6.9, 13, ['#654d42', '#39383d', '#c28c55'][state.fur || 0], -i * 0.3);
+    oval(
+      i * 14,
+      state.breed === 1 ? -11 : 0,
+      state.breed === 2 ? 10 : 6.9,
+      state.breed === 2 ? 17 : 13,
+      ['#654d42', '#39383d', '#c28c55'][state.fur || 0],
+      -i * 0.3,
+    );
     oval(i * 7, 0, 6, 8, '#986e50');
-    oval(i * 6, 0, 3.4, 4, '#211c20');
-    oval(i * 6 - 1, -1, 1, 1, 'white');
+    oval(i * 6, 0, 3.4, dogNap() ? 0.7 : 4, '#211c20');
+    if (!dogNap()) oval(i * 6 - 1, -1, 1, 1, 'white');
   }
   oval(0, 10, 3, 4.2, '#e07879');
   oval(0, 6, 8, 5, '#fff7ed');
@@ -936,6 +981,7 @@ function avatar(t, moving) {
     step = moving ? Math.sin(t * 13) : 0;
   c.save();
   c.translate(x, y);
+  if (pose === 'Rest' && roomName === 'Home') c.translate(0, -24);
   oval(0, 1, 25, 7, '#52342142');
   if (moving) {
     const companion = c !== g,
@@ -964,6 +1010,14 @@ function avatar(t, moving) {
   let jump = pose === 'Movement' ? Math.max(0, Math.sin(t * 5)) : 0;
   c.translate(0, -10 * jump - Math.abs(step) * 3);
   for (let i of [-1, 1]) {
+    if (['Read', 'Watch'].includes(pose) && roomName === 'Home') {
+      let knee = [i * 11 + 9, -35],
+        foot = [i * 10 + 18, -18];
+      line([i * 7, -40], knee, ink, 13);
+      line(knee, foot, ink, 12);
+      blob(...foot, 9, 5, cream);
+      continue;
+    }
     let foot = i * (9 + step * 9 + jump * 11);
     line([i * 7, -39], [foot, -6 + i * step * 7], pajamas ? top : '#384967', 13);
     blob(foot, -4 + i * step * 7, 9, 5, '#fff8ed');
@@ -996,10 +1050,14 @@ function avatar(t, moving) {
   for (let i of [-1, 1]) {
     let lift =
       pose === 'Movement' ? 22 + jump * 28 : pose === 'People' && i === 1 ? 34 + Math.sin(t * 7) * 7 : 0;
+    if (pose === 'Stretch') lift = 45 + 17 * Math.sin(t * 3);
     if (pose === 'Dance' || pose === 'Plan') lift = 34 + 19 * Math.sin(t * 6 + i * 1.6);
     if (pose === 'Pet' && i === -1) lift = 24 + 23 * Math.sin(t * 5);
     let hand = [i * (19 + step * 3 + lift * 0.26), -36 - step * 7 * i - lift];
     if (['Read', 'Journal', 'Focus', 'Pack'].includes(pose)) hand = [i * 11, -42];
+    if (pose === 'Care' || pose === 'Yawn') hand = [i * 10, -73 + 4 * Math.sin(t * 6)];
+    if (pose === 'Clean' && i === 1) hand = [25 + Math.sin(t * 4) * 12, -39];
+    if (pose === 'Chop' && i === 1) hand = [10, -52 + Math.sin(t * 8) * 6];
     if (pose === 'Focus') hand = [i * 12, -42 + 4 * Math.sin(14 * t + i * 2)];
     if (pose === 'Garden' && i === 1) {
       hand = [27, -40 + Math.sin(t * 4) * 5];
@@ -1062,7 +1120,7 @@ function avatar(t, moving) {
     c.fillStyle = wood;
     c.fillRect(-14, -49, 28, 18);
   }
-  c.translate(0, -84);
+  c.translate(!pose ? Math.sin(t * 1.5) * 2 : 0, -84);
   if (state.style === 'Pigtails')
     for (let side of [-1, 1]) {
       blob(26 * side, -6, 11, 15, hair);
@@ -1082,7 +1140,8 @@ function avatar(t, moving) {
   }
   c.beginPath();
   let mood = state.log.find((x) => x.kind === 'Mood' && x.day === today())?.label;
-  if (!pose && ['Sad', 'Stressed', 'Tired'].includes(mood)) c.arc(0, 14, 4, 3.55, 5.9);
+  if (pose === 'Yawn') oval(0, 11, 4, 5, '#8a4636');
+  else if (!pose && ['Sad', 'Stressed', 'Tired'].includes(mood)) c.arc(0, 14, 4, 3.55, 5.9);
   else c.arc(0, 8, pose ? 5 : 4, 0.35, 2.78);
   c.strokeStyle = '#8a4636';
   c.lineWidth = 1.6;
@@ -1133,10 +1192,12 @@ function animate(now) {
     oval(x, y, 13, 6, '#295772');
     oval(x, y, 7, 3, 'white');
   }
+  worldBehind(t);
   avatar(t, !!walk && walk.total > 0.03);
   effects(t);
+  worldFront(t);
   let playing = now < petting;
-  let [px, py] = project(7.4, 7.4);
+  let [px, py] = project(...dogAt);
   if (playing && petMode === 'Feed') {
     oval(px - 27, py + 5, 15, 7, '#9e4e35');
     py += Math.sin(t * 9) * 4;
@@ -1144,30 +1205,36 @@ function animate(now) {
   if (playing && petMode === 'Play') {
     py -= Math.abs(Math.sin(t * 6)) * 20;
     px += Math.cos(t * 4) * 39;
-    oval(px - 40, py - 8, 7, 7, '#dd8138');
+    let bx = px - 40,
+      by = py - 8;
+    if (state.toy === 2) {
+      line([bx - 8, by], [bx + 8, by], cream, 6);
+      for (let k of [-1, 1]) for (let j of [-1, 1]) oval(bx + k * 8, by + j * 3, 4, 4, cream);
+    } else oval(bx, by, state.toy ? 15 : 7, state.toy ? 4 : 7, '#dd8138');
   }
-  if (playing && petMode === 'Walk') {
-    px += Math.sin(t * 2) * 87;
+  if ((playing || walk?.kind === 'Pet') && petMode === 'Walk') {
+    line(project(...here, 0.95), [px, py - 15], ink, 2);
     py += Math.sin(t * 12) * 3;
   }
   pup(px, py, t);
   if (pose && pose !== 'Pet') {
     let [x, y] = project(...here);
     y = Math.max(38, y - 148);
-    let label = {
-      Water: 'Hydrated!',
-      Food: 'Cooking',
-      Dance: '♫  ♪',
-      Garden: 'Growing!',
-      Movement: 'Let’s move!',
-      People: 'Hello!',
-      Rest: 'Z z z',
-      Plan: 'Done!',
-      Read: 'One more page',
-      Focus: 'In the zone',
-      Journal: 'Dear diary…',
-      Pack: 'Let’s go!',
-    }[pose];
+    let label =
+      {
+        Water: 'Hydrated!',
+        Food: 'Cooking',
+        Dance: '♫  ♪',
+        Garden: 'Growing!',
+        Movement: 'Let’s move!',
+        People: 'Hello!',
+        Rest: 'Z z z',
+        Plan: 'Done!',
+        Read: 'One more page',
+        Focus: 'In the zone',
+        Journal: 'Dear diary…',
+        Pack: 'Let’s go!',
+      }[pose] || moves[pose];
     if (label) {
       c.font = '600 17px sans-serif';
       let w = c.measureText(label).width + 24;

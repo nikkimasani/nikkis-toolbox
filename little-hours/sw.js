@@ -1,4 +1,4 @@
-const key='little-hours-shell-v3',files=["./", "./180.png", "./192.png", "./512.png", "./app.js", "./clouds.svg", "./companion.txt", "./credits.txt", "./hills.svg", "./icons.js", "./index.html", "./life.js", "./logo.svg", "./manifest.webmanifest", "./room.js", "./sans.woff2", "./serif.woff2", "./style.css"]
+const key='little-hours-shell-v4',files=['./world.js',"./", "./180.png", "./192.png", "./512.png", "./app.js", "./clouds.svg", "./companion.txt", "./credits.txt", "./hills.svg", "./icons.js", "./index.html", "./life.js", "./logo.svg", "./manifest.webmanifest", "./room.js", "./sans.woff2", "./serif.woff2", "./style.css"]
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(key);await Promise.all(files.map(async path=>{const r=await fetch(path,{cache:'reload'});if(r.ok)await cache.put(path,r)}));await self.skipWaiting()
 })()))

@@ -1,5 +1,13 @@
-let sky=null, voice,petMode='',roomName='Home',camera='Wide',editing=false,drag=null;
-function resolveSave(){settings()}
+let sky = null,
+  voice,
+  petMode = '',
+  roomName = 'Home',
+  camera = 'Wide',
+  editing = false,
+  drag = null;
+function resolveSave() {
+  settings();
+}
 function updateLight() {
   let h = new Date().getHours(),
     night = h < 7 || h >= 19;
@@ -16,7 +24,11 @@ function updateLight() {
 }
 async function forecast() {
   try {
-    let r = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=29.76&longitude=-95.37&current=temperature_2m,weather_code&temperature_unit=fahrenheit&daily=sunrise,sunset&timezone=America%2FChicago&forecast_days=1')).json(),
+    let r = await (
+        await fetch(
+          'https://api.open-meteo.com/v1/forecast?latitude=29.76&longitude=-95.37&current=temperature_2m,weather_code&temperature_unit=fahrenheit&daily=sunrise,sunset&timezone=America%2FChicago&forecast_days=1',
+        )
+      ).json(),
       n = r.current.weather_code;
     sky = {
       temp: Math.round(r.current.temperature_2m),
@@ -96,7 +108,7 @@ function setScene(k, v) {
 function toolbar() {
   $('#tour').innerHTML =
     btn(roomName + ' ▾', 'tour()') +
-    btn(sky ? sky.temp + '° · ' + sky.title : 'Ambience', 'atmosphere()') +
+    btn(sky ? sky.temp + '° · ' + sky.title : 'Ambience', 'ambience()') +
     btn(
       editing ? 'Done' : camera === 'Wide' ? 'View' : 'Reset',
       editing ? 'arrange(false)' : camera === 'Wide' ? 'viewMenu()' : "viewRoom('Wide')",
@@ -109,12 +121,20 @@ const level = () => 1 + Math.floor((state.log.length + state.plans.filter((p) =>
 function tour() {
   pop(
     'Explore',
-    `<div class="quick">${html(['Home', 'Bath', 'Closet', 'Balcony', 'Library', 'Village', 'Studio'], (x, i) => btn(x + (i === 6 && level() < 2 ? ' · Level 2' : ''), `visit('${x}')`, roomName === x ? 'active' : ''))}${btn('Arrange furniture', 'arrange(true)')}</div><label>At home</label><div class=quick>${html(['Kitchen', 'Workspace', 'Wardrobe', 'Puppy', 'Habits', 'Vision board', 'Year in review', 'Connections', 'Television', 'Windows pet'], (v, i) => btn(v, ['kitchen()', 'focusClock()', 'closet()', 'pets()', 'habits()', 'board()', 'yearView()', 'connectApps()', 'tv()', 'desktop()'][i]))}</div>`,
+    `<div class="quick">${html(['Home', 'Bath', 'Closet', 'Balcony', 'Library', 'Village', 'Studio', 'Beach'], (x, i) => btn(x + (i === 6 && level() < 2 ? ' · Level 2' : ''), `visit('${x}')`, roomName === x ? 'active' : ''))}${btn('Arrange furniture', 'arrange(true)')}</div><label>At home</label><div class=quick>${html(['Kitchen', 'Workspace', 'Wardrobe', 'Puppy', 'Habits', 'Vision board', 'Year in review', 'Connections', 'Television', 'Windows pet'], (v, i) => btn(v, ['kitchen()', 'focusClock()', 'closet()', 'pets()', 'habits()', 'board()', 'yearView()', 'connectApps()', 'tv()', 'desktop()'][i]))}</div>`,
   );
 }
 function visit(x) {
+  if (x === 'Beach' && state.pass !== today()) return mailbox();
+  if (!runningStep) itinerary = [];
+  dogPath = [];
+  dogNext = 0;
+  resetView();
   if (x === 'Studio' && level() < 2) return rewards();
   roomName = x;
+  selectedTool = null;
+  lastSpace = x;
+  nextStroll = performance.now() + 4000;
   editing = false;
   canvas.style.touchAction = 'manipulation';
   walk = null;
@@ -132,6 +152,7 @@ function viewMenu() {
   );
 }
 function viewRoom(x) {
+  resetView();
   camera = x;
   buildRoom();
   dlg.close();
@@ -208,6 +229,10 @@ function wear(k, v) {
   closet();
 }
 function pets() {
+  petBasics();
+  dlg.insertAdjacentHTML('beforeend', petOptions());
+}
+function petBasics() {
   pop(
     'Your companion',
     `<div class=stack><label>Name<input value="${esc(state.pet || 'Mochi')}" maxlength=24 onchange="state.pet=this.value;save()"></label><div class=wrap>${html(['Chestnut', 'Black', 'Honey'], (v, i) => btn(v, `state.fur=${i};save();pets()`, state.fur === i ? 'active' : ''))}</div>${html(['Feed', 'Play', 'Walk', 'Cuddle'], (v, i) => btn(v + (logs().some((x) => x.kind === 'Pet' && x.label === v) ? ' ✓' : ''), `playPet(${i})`))}</div>`,
@@ -284,7 +309,7 @@ function tick() {
 function tv() {
   pop(
     'Living room TV',
-    `<div class=stack>${btn('Fireplace', 'state.fire=!state.fire;save();dlg.close();sound(state.fire?2:0)')}${btn('Ambient sound & light', 'atmosphere()')}${btn('Year in review', 'yearView()')}${btn('Find an event', 'connectApps(5)')}</div>`,
+    `<div class=stack>${btn('Watch cartoons', "doStep('Watch')")}${btn('Fireplace', 'state.fire=!state.fire;save();dlg.close();sound(state.fire?2:0)')}${btn('Ambient sound & light', 'atmosphere()')}${btn('Year in review', 'yearView()')}${btn('Find an event', 'connectApps(5)')}</div>`,
   );
 }
 function focusNook() {
@@ -350,6 +375,7 @@ function locate(x, y) {
 function arrange(on) {
   if (on) visit('Home');
   editing = on;
+  modesBar();
   canvas.style.touchAction = on ? 'none' : 'manipulation';
   toolbar();
   labels();
@@ -461,12 +487,14 @@ const spots = {
   ],
 };
 function labels() {
+  neighborhood();
   let p = spots[roomName] || [];
   $('#spots').innerHTML =
     html(p, ([s], i) => btn(s, `spots[roomName][${i}][1]()`)) +
     (editing ? btn('Reset positions', 'state.positions={};buildRoom();save()') : '');
 }
 function sideRoom(a, wall) {
+  if (roomName === 'Beach') return coastline();
   const name = roomName,
     village = name === 'Village',
     garden = name === 'Balcony',
@@ -484,9 +512,9 @@ function sideRoom(a, wall) {
         );
   if (village) {
     for (let [x, y, tone, label] of [
-      [0.5, 5.9, '#bb604d', 'Café'],
-      [5.9, 0.5, '#51799a', 'Gym'],
-      [0.55, 0.55, '#518770', 'Shop'],
+      [0.5, 5.9, '#bb604d', district()[0][0]],
+      [5.9, 0.5, '#51799a', district()[1][0]],
+      [0.55, 0.55, '#518770', district()[2][0]],
     ]) {
       box(x, y, 0, 3.1, 3, 2.28, cream);
       box(x - 0.1, y - 0.1, 2.28, 3.32, 3.22, 0.32, tone);
@@ -642,17 +670,23 @@ const sources = [
   ['Focus Nook', 'https://focus-nook.nikkimasani.workers.dev', 'sessions', 'title, minutes, date'],
   ['Recapp', 'https://meeting-notes-eta-ecru.vercel.app', 'meetings', 'title, date, time'],
 ];
-if(location.protocol==='https:'){
- for(let [i,p] of [[0,'reader'],[2,'bloom'],[3,'daybook'],[8,'recapp']])sources[i][1]='/'+p+'/'
- if(location.hostname.endsWith('.pages.dev')){
- sources[1][1]='https://body-compass-cloudflare.nikkimasani.workers.dev'
- sources[4][1]='https://nikkimasani-downtown-eats-cloudflare.pages.dev'
- sources[6][1]='https://pocketbook-cloudflare.nikkimasani.workers.dev'
- }
+if (location.protocol === 'https:') {
+  for (let [i, p] of [
+    [0, 'reader'],
+    [2, 'bloom'],
+    [3, 'daybook'],
+    [8, 'recapp'],
+  ])
+    sources[i][1] = '/' + p + '/';
+  if (location.hostname.endsWith('.pages.dev')) {
+    sources[1][1] = 'https://body-compass-cloudflare.nikkimasani.workers.dev';
+    sources[4][1] = 'https://nikkimasani-downtown-eats-cloudflare.pages.dev';
+    sources[6][1] = 'https://pocketbook-cloudflare.nikkimasani.workers.dev';
+  }
 }
 const appLink = (i) =>
   `<a class=launch target="_blank" rel="noopener noreferrer" href="${sources[i][1]}">Open ${sources[i][0]} ↗</a>`;
-async function bookExport(direct=false) {
+async function bookExport(direct = false) {
   let open = indexedDB.open('ReadVaultDB');
   open.onupgradeneeded = () => open.transaction.abort();
   open.onerror = () => alert('No Book Nook library here. Open your usual Book Nook address first.');
@@ -669,7 +703,7 @@ async function bookExport(direct=false) {
         return;
       }
       db.close();
-      if(direct)return loadRecords(0,{text:async()=>JSON.stringify({books})});
+      if (direct) return loadRecords(0, { text: async () => JSON.stringify({ books }) });
       let a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ books })], { type: 'application/json' }));
       a.download = 'Little-Hours-books.json';
@@ -846,9 +880,17 @@ async function downloadPet() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-function initLife(){
- updateLight();buildRoom();render();forecast();
- setInterval(tick,1000);setInterval(refreshLight,60000);setInterval(forecast,1800000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
- if(location.protocol==='https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
+function initLife() {
+  updateLight();
+  buildRoom();
+  render();
+  forecast();
+  setInterval(tick, 1000);
+  setInterval(refreshLight, 60000);
+  setInterval(forecast, 1800000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick();
+  });
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator)
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }

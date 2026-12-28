@@ -116,6 +116,7 @@ const shop = [
   ['Puppy bed', 60, 'dog'],
 ];
 function save() {
+  checkpoint();
   try {
     localStorage.setItem(storage, JSON.stringify(state));
 
@@ -212,6 +213,7 @@ function render() {
   $('#lighting').setAttribute('aria-label', 'Switch to ' + (evening ? 'day' : 'night'));
   hero.classList.toggle('night', evening);
   panel.innerHTML = [home, planner, trips, dreams, storefront][page]();
+  modesBar();
   icons();
 }
 function toggleLight() {
@@ -633,6 +635,7 @@ async function restore(f) {
     ok(Object.values(v.wheel).every((n) => Number.isInteger(n) && n >= 0 && n <= 10));
     if (!confirm('Replace Little Hours with this backup?')) return;
     let prev = JSON.stringify(state);
+    checkpoint(true);
     state = v;
     evening = state.light === 'Night';
     buildRoom();
@@ -643,6 +646,7 @@ async function restore(f) {
   }
 }
 initLife();
+startWorld();
 let dayStamp = today();
 setInterval(() => {
   if (dayStamp !== today() && !dlg.open) {
