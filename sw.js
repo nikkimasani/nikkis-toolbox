@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v34-littlehours-card';
+const CACHE='toolbox-portfolio-v35-casa-card';
 const marks=[
   '/little-hours/logo.svg',
   '/reading-room/favicon.svg',
@@ -9,6 +9,7 @@ const marks=[
   "/marks/booknook.svg",
   "/marks/careerarsenal.svg",
   "/marks/craftclub.svg",
+  "/marks/casa.svg",
   "/marks/daybook.svg",
   "/marks/downtowneats.svg",
   "/marks/drawyourfont.svg",

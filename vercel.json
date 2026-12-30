@@ -39,6 +39,14 @@
     {
       "source": "/daybook/:path*",
       "destination": "https://daybook-five-amber.vercel.app/:path*"
+    },
+    {
+      "source": "/casa/",
+      "destination": "https://casa-dun-nu.vercel.app/"
+    },
+    {
+      "source": "/casa/:path*",
+      "destination": "https://casa-dun-nu.vercel.app/:path*"
     }
   ],
   "redirects": [
@@ -60,6 +68,11 @@
     {
       "source": "/daybook",
       "destination": "/daybook/",
+      "permanent": true
+    },
+    {
+      "source": "/casa",
+      "destination": "/casa/",
       "permanent": true
     }
   ]
