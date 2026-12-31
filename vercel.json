@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/afterglow/events-feed",
+      "destination": "https://wtm-whats-the-move.vercel.app/api/catalog"
+    },
+    {
       "source": "/api/wtm-fever-register",
       "destination": "/api/wtm-fever-auth?op=register"
     },

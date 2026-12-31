@@ -356,6 +356,7 @@ body.all-open .see-all,body.launcher .see-all{display:none}
 <a class="card tradelab" href="https://tradehub-sooty.vercel.app/" data-key="1" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 01</span><span class="card-glyph"><img src="/marks/tradelab.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Nikki's TradeLab</div><p class="card-desc">Practice paper trades, size positions and review your profit and loss alongside charts and market news.</p><span class="card-cta">Open TradeLab <span class="arrow">→</span></span></div></a>
 <a class="card booknook" href="/reader/" data-key="2" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 02</span><span class="card-glyph"><img src="/marks/booknook.svg?v=2" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">The Book Nook</div><p class="card-desc">Organize your shelves, read EPUBs and discuss your next pick with the book club.</p><span class="card-cta">Open Book Nook <span class="arrow">→</span></span></div></a>
 <a class="card readingroom" href="/reading-room/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 38</span><span class="card-glyph"><img src="/reading-room/favicon.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Reading Room</div><p class="card-desc">Follow your Book Nook progress, collect notes and ratings, and plan your next reading session.</p><span class="card-cta">Open Reading Room</span></div></a>
+<a class="card afterglow" href="/afterglow/" style="--accent:#c63c1b" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 41</span><span class="card-glyph"><img src="/afterglow/icon.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Afterglow</div><p class="card-desc">Plan a Houston outing with museums, games, shows, WTM events and nearby Inner Loop Eats stops.</p><span class="card-cta">Open Afterglow</span></div></a>
 <a class="card littlehours" href="/little-hours/" style="--accent:#34577a" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 40</span><span class="card-glyph"><img src="/little-hours/logo.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Little Hours</div><p class="card-desc">Explore an animated apartment and neighborhood, care for your puppy and plan daily routines with your mini-me.</p><span class="card-cta">Open Little Hours <span class="arrow">→</span></span></div></a>
 <a class="card pmp" href="https://pmp-dashboard-one.vercel.app" data-key="3" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 03</span><span class="card-glyph"><img src="/marks/pmp.svg?v=2" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">PMP Boot Camp</div><p class="card-desc">Plan your PMP study sessions, practice with quizzes and revisit concepts with flashcards.</p><span class="card-cta">Open Boot Camp <span class="arrow">→</span></span></div></a>
 <a class="card slaterun" href="https://sports-hub-topaz.vercel.app" data-key="4" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 04</span><span class="card-glyph"><img src="/marks/slaterun.svg?v=2" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">SlateRun Sports Hub</div><p class="card-desc">Research upcoming games, compare betting slates and track your picks and results.</p><span class="card-cta">Open SlateRun <span class="arrow">→</span></span></div></a>
@@ -416,7 +417,7 @@ body.all-open .see-all,body.launcher .see-all{display:none}
 // credit: whose open-source project it started from. cat: category shown on the card. private: hidden from the public portfolio (still in the launcher).
 // A new card with no entry here still shows up, under "More".
 const PORTFOLIO = {
-littlehours:{cat:'Everyday'},
+afterglow:{cat:'Everyday'}, littlehours:{cat:'Everyday'},
 casa:{cat:'Everyday'},
 fde:{cat:'Learning'},
 studio:{cat:"Everyday",private:true},
@@ -430,7 +431,7 @@ studio:{cat:"Everyday",private:true},
   bloom:{cat:'Everyday'}, daybook:{cat:'Everyday'}, readingroom:{cat:'Everyday'}, booknook:{cat:'Everyday'}, bodycompass:{cat:'Everyday'}, wtm:{cat:'Everyday'}, nikkiscloset:{cat:'Everyday'}, downtowneats:{cat:'Everyday'}, bayareaeats:{cat:'Everyday'}, pluggedin:{cat:'Everyday'}, stovecard:{cat:'Everyday'}, whichride:{cat:'Everyday'}, tapstudio:{cat:'Everyday'}, pocketbook:{cat:'Everyday'}, gameparlor:{cat:'Everyday'},
   streamvault:{cat:'Everyday', private:true},
 };
-const FEATURED = ['readingroom','meetingnotes','workbench','downtowneats','careerarsenal','wtm','pipkin','whichride','pluggedin'];
+const FEATURED = ['afterglow','readingroom','meetingnotes','workbench','downtowneats','careerarsenal','wtm','pipkin','whichride','pluggedin'];
 const CATEGORY_ORDER = ['Work & PM','AI','Data & analytics','Learning','Creative','Everyday','More'];
 const MODE_KEY = 'toolbox-mode-v1';
 const TOOLBOX_RECENT_KEY = 'toolbox-recent-apps-v1';
@@ -523,7 +524,7 @@ const aliases={
   craftclub:'dabble hobbies yarn',picommand:'pi command center',
   meetingnotes:'meeting notes said and done transcription notetaker',
   downtowneats:'downtown eats food dining tunnels',bayareaeats:'bay area eats wellness',
-  littlehours:'littlehours little hours mini me apartment pet home habits planner lifestyle routines simulator',
+  afterglow:'afterglow Houston nightlife date night planner museums games activities wtm inner loop eats',littlehours:'littlehours little hours mini me apartment pet home habits planner lifestyle routines simulator',
   studio:'recall vision book in my words morning brief watchtower career desk portfolio notes second brain goals brand voice competitor watchdog follow-up recruiter personal website',booknook:'reader hub books',readingroom:'readingroom reading room booknook book nook wishlist reading tracker bloom daybook',nikkiscloset:'nikki closet clothes fashion',
   pluggedin:'commute podcast morning show evening',wtm:'whats the move events',
   bodycompass:'fitness gym',pocketbook:'money finance',tradelab:'tradehub',
