@@ -283,6 +283,7 @@ body.all-open .see-all,body.launcher .see-all{display:none}
 .card.readingroom{--accent:#76354f}.card.readingroom .card-glyph{padding:0;overflow:hidden;background:#672d4c}.card.readingroom .card-glyph img{display:block;width:100%;height:100%}
 .card.daybook{--accent:#2c5d86}.card.daybook .card-glyph{padding:0;overflow:hidden;background:#122540}.card.daybook .card-glyph img{display:block;width:100%;height:100%}
 .card.casa{--accent:#8f5631}.card.casa .card-glyph{padding:0;overflow:hidden;background:#d2ad78}.card.casa .card-glyph img{display:block;width:100%;height:100%}
+.card.fde{--accent:#2350d8}.card.fde .card-glyph{padding:0;overflow:hidden;background:#13233f}.card.fde .card-glyph img{display:block;width:100%;height:100%}
 .card.pocketbook{--accent:#36e29b}.card.pocketbook .card-glyph{padding:0;overflow:hidden;background:#36e29b}.card.pocketbook .card-glyph img{display:block;width:100%;height:100%}
 .card.meetingnotes{--accent:#4148d6}.card.meetingnotes .card-glyph{padding:0;overflow:hidden;background:#121210}.card.meetingnotes .card-glyph img{display:block;width:100%;height:100%}
 #agendaHub{box-sizing:border-box;width:min(470px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:22px;border:none;border-radius:22px;background:#f8fafc;color:#192c43;font:15px/1.5 system-ui;box-shadow:0 16px 64px #00143144}
@@ -392,6 +393,7 @@ body.all-open .see-all,body.launcher .see-all{display:none}
 <a class="card pipkin" href="/pipkin/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 36</span><span class="card-glyph"><img src="/marks/pipkin.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Pipkin</div><p class="card-desc">Learn Python in a pixel-art game where the code you type moves the world.</p><span class="card-cta">Open Pipkin <span class="arrow">→</span></span></div></a>
 <a class="card daybook" href="/daybook/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 37</span><span class="card-glyph"><img src="/marks/daybook.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Daybook</div><p class="card-desc">Plan your day on a living sea, with habits, goals, focus and a paper planner you can write in.</p><span class="card-cta">Open Daybook <span class="arrow">→</span></span></div></a>
 <a class="card casa" href="/casa/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 41</span><span class="card-glyph"><img src="/marks/casa.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">Casa</div><p class="card-desc">Look after your home and your year: plans in plain words, room resets, small habits and a flower that opens as life does.</p><span class="card-cta">Open Casa <span class="arrow">→</span></span></div></a>
+<a class="card fde" href="/fde/" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 42</span><span class="card-glyph"><img src="/marks/fde.svg" alt="" width="46" height="46"></span></div><div class="card-body"><div class="card-name">FDE Training</div><p class="card-desc">Work through a 24-week plan to become a Forward Deployed Engineer, with Python lessons, guided projects and progress tracking.</p><span class="card-cta">Open FDE Training <span class="arrow">→</span></span></div></a>
 <a class="card studio" href="/studio/" style="--accent:#304653" data-key="" target="_blank" rel="noopener"><div class="card-top"><span class="card-num">No. 39</span><span class="card-glyph"><svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="#304653" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg></span></div><div class="card-body"><div class="card-name">Studio</div><p class="card-desc">Seven small tools in one place: notes, a vision board, writing voices, a morning brief, page watching, career follow-ups and a portfolio builder.</p><span class="card-cta">Open Studio <span class="arrow">→</span></span></div></a>
 </main>
   </section>
@@ -416,6 +418,7 @@ body.all-open .see-all,body.launcher .see-all{display:none}
 const PORTFOLIO = {
 littlehours:{cat:'Everyday'},
 casa:{cat:'Everyday'},
+fde:{cat:'Learning'},
 studio:{cat:"Everyday",private:true},
   pmcopilot:{cat:'Work & PM'}, projectmanager:{cat:'Work & PM'}, meetingnotes:{cat:'Work & PM'},
   careerarsenal:{cat:'Work & PM'}, makeitpretty:{cat:'Work & PM', credit:'Customized from open source by TheCodeGalaxy (MIT)'}, focusnook:{cat:'Work & PM'},
@@ -524,6 +527,7 @@ const aliases={
   studio:'recall vision book in my words morning brief watchtower career desk portfolio notes second brain goals brand voice competitor watchdog follow-up recruiter personal website',booknook:'reader hub books',readingroom:'readingroom reading room booknook book nook wishlist reading tracker bloom daybook',nikkiscloset:'nikki closet clothes fashion',
   pluggedin:'commute podcast morning show evening',wtm:'whats the move events',
   bodycompass:'fitness gym',pocketbook:'money finance',tradelab:'tradehub',
+  fde:'fde forward deployed engineer training python course lessons projects interview',
   focusnook:'lofi pomodoro',stovecard:'recipes',tapstudio:'stickers',pipkin:'python coding game',daybook:'planner goodnotes calendar habits journal',casa:'casa home house life 2027 planner habits water sleep room resets upkeep chores budget year petals'
 };
 const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();

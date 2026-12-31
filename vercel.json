@@ -47,6 +47,14 @@
     {
       "source": "/casa/:path*",
       "destination": "https://casa-dun-nu.vercel.app/:path*"
+    },
+    {
+      "source": "/fde/",
+      "destination": "https://fde-training-five.vercel.app/"
+    },
+    {
+      "source": "/fde/:path*",
+      "destination": "https://fde-training-five.vercel.app/:path*"
     }
   ],
   "redirects": [
@@ -73,6 +81,11 @@
     {
       "source": "/casa",
       "destination": "/casa/",
+      "permanent": true
+    },
+    {
+      "source": "/fde",
+      "destination": "/fde/",
       "permanent": true
     }
   ]

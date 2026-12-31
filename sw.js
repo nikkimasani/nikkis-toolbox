@@ -1,4 +1,4 @@
-const CACHE='toolbox-portfolio-v36-casa-calendar';
+const CACHE='toolbox-portfolio-v37-fde';
 const marks=[
   '/little-hours/logo.svg',
   '/reading-room/favicon.svg',
@@ -13,6 +13,7 @@ const marks=[
   "/marks/daybook.svg",
   "/marks/downtowneats.svg",
   "/marks/drawyourfont.svg",
+  "/marks/fde.svg",
   "/marks/focusnook.svg",
   "/marks/gameparlor.svg",
   "/marks/hobonichi.svg",
