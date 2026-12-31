@@ -17,7 +17,7 @@
  <div id="agList"></div>`;
  document.body.append(box);
  const q=s=>box.querySelector(s);
- const apps={brief:'Morning Brief',daybook:'Daybook',bloom:'Bloom',meetingnotes:'Recapp',wtm:'WTM',hobonichi:'Hobonichi',booknook:'Book Nook',bodycompass:'Body Compass',projectmanager:'Project Manager',nikkiscloset:'Vesti'};
+ const apps={brief:'Morning Brief',daybook:'Daybook',casa:'Casa',bloom:'Bloom',meetingnotes:'Recapp',wtm:'WTM',hobonichi:'Hobonichi',booknook:'Book Nook',bodycompass:'Body Compass',projectmanager:'Project Manager',nikkiscloset:'Vesti'};
  const key='toolbox.agenda.1';
  let prefs={feeds:[],off:[]}, busy=false,last=0;
  const lists=new Map(), status=q('#agStatus');
@@ -43,7 +43,7 @@
      const card=cardForId(panel.dataset.appId),frame=panel.querySelector('iframe');
      if(!card||!frame)continue;
      const k=appKey(card)==='studio'?'brief':appKey(card);
-     if(!['daybook','bloom','brief'].includes(k)||new URL(frame.src).origin!==location.origin)continue;
+     if(!['daybook','casa','bloom','brief'].includes(k)||new URL(frame.src).origin!==location.origin)continue;
      frame.contentWindow.postMessage({type:'toolbox-agenda',events:enabled(k)?events:[]},location.origin);
    }
  }
