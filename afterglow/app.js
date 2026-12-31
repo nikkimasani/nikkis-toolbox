@@ -64,7 +64,7 @@ const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const centers=[null,[29.758,-95.365],[29.75,-95.347],[29.745,-95.393],[29.74,-95.376],[29.722,-95.388],[29.716,-95.415],[29.794,-95.399],[29.76,-95.412],[29.746,-95.319],[29.666,-95.269],[29.78,-95.561],[29.765,-95.45],[29.734,-95.426],[29.838,-95.489],[29.55,-95.1],[29.6,-95.62],[30.16,-95.46],[29.686,-95.41],[29.74,-95.46],[29.702,-95.433],[29.726,-95.35],[29.782,-95.431]]
 const miles=(a,b)=>Math.hypot((a[0]-b[0])*69,(a[1]-b[1])*60)
 function nearest(pt){let n=1;for(let i=2;i<centers.length;i++)if(miles(pt,centers[i])<miles(pt,centers[n]))n=i;return n}
-const clean=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+const clean=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'')
 for(let v of venues){
 v.cat=v.slots.includes('0')?'Food':v.id===1||v.id===2?'Outdoors':[3,10,17,22].includes(v.id)?'Shows':v.id===13?'Sports':'Drinks'
 v.source=v.id===3?'WTM':'Afterglow';v.pt=centers[v.area];v.bar=[3,5,6,7,10,12,13,15,17,20,22,28].includes(v.id)
@@ -156,14 +156,14 @@ function explore(cat='All',i=null){
 browseMode=i
 let swapMode=i!==null
 let categories=['All','Museum','Arts','Games','Outdoors','Shows','Sports','Dining','Food','Cafés','Drinks','WTM','Events']
-show(swapMode?'Change a stop':'Explore Houston','<p class=muted>'+(swapMode?'Alternatives that fit this slot and budget.':'Pick a place to build a three-stop plan around it. Choose an earlier time for daytime attractions.')+'</p><input type=search class=filter id=lookup placeholder="Search places, cuisines or activities" aria-label="Search destinations"><div class=filters><select class=filter aria-label="Destination type" id=kind>'+categories.map(k=>'<option '+(cat===k?'selected':'')+'>'+k+'</option>').join('')+'</select><select class=filter aria-label="Filter by area" id=zone>'+areas.map((a,n)=>'<option '+(n===(swapMode?current.area:$('area').selectedIndex)?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'+(swapMode?'<button class=outline onclick="render()">Keep current stop</button>':'')+'<p id=message class=hint></p><div id=choices></div>')
-for(let id of ['lookup','zone','kind'])$(id).oninput=filterPlaces
+show(swapMode?'Change a stop':'Explore Houston','<p class=muted>'+(swapMode?'Alternatives that fit this slot and budget.':'Pick a place to build a three-stop plan around it. Choose an earlier time for daytime attractions.')+'</p><input type=search class=filter id=lookup placeholder="Search places, cuisines or activities" aria-label="Search destinations"><div class=filters><select class=filter aria-label="Destination type" id=kind>'+categories.map(k=>'<option '+(cat===k?'selected':'')+'>'+k+'</option>').join('')+'</select><select class=filter aria-label="Filter by area" id=zone>'+areas.map((a,n)=>'<option '+(n===(swapMode?current.area:$('area').selectedIndex)?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'+(swapMode?'<button class=outline onclick="render()">Keep current stop</button>':'')+'<label id=dayFilter class=hint><input id=onlyDay type=checkbox> Events on '+fmt(selectedDate())+' only</label><p id=message class=hint></p><div id=choices></div>')
+for(let id of ['lookup','zone','kind','onlyDay'])$(id).oninput=filterPlaces
 filterPlaces()
 }
 function filterPlaces(){
-let cat=$('kind').value,area=$('zone').selectedIndex,terms=$('lookup').value.toLowerCase().trim().split(/\s+/),i=browseMode,p=current,swapMode=i!==null
-results=venues.filter(v=>{
-if(area&&area!==v.area||v.event&&v.date<today())return false
+let dayNow=today(),cat=$('kind').value,area=$('zone').selectedIndex,terms=$('lookup').value.toLowerCase().trim().split(/\s+/),i=browseMode,p=current,swapMode=i!==null
+$('dayFilter').style.display=cat==='Events'?'block':'none';if(cat!=='Events')$('onlyDay').checked=false;results=venues.filter(v=>{
+if(area&&area!==v.area||v.event&&(v.date<dayNow||($('onlyDay').checked&&v.date!==selectedDate())))return false
 if(cat==='Dining'?v.source!=='Inner Loop Eats'&&!['Food','Drinks','Cafés'].includes(v.cat):cat==='Events'?!v.event:cat==='WTM'?v.source!=='WTM':cat!=='All'&&cat!==v.cat)return false
 if(swapMode&&((p.area&&v.area!==p.area)||p.ids.some((id,n)=>Math.abs(n-i)===1&&miles(venue(id).pt,v.pt)>8)||!v.slots.includes(p.roles?.[i]??i)||p.ids.includes(v.id)||!allowed(v,p)||total(p)-venue(p.ids[i]).price+v.price>p.cap||!fits(v,p.d,stopTime(p,i),p.durations?.[i]||60)))return false
 return terms.every(w=>(v.name+' '+v.tags+' '+v.addr+' '+areas[v.area]+' '+v.source+' '+(v.date||'')).toLowerCase().includes(w))
@@ -179,18 +179,26 @@ $('choices').insertAdjacentHTML('beforeend',results.slice(start,start+30).map((v
 }
 function pick(k){let v=results[k];if(browseMode===null)return plan(v.name,false,v);current.ids[browseMode]=v.id;render()}
 async function events(){
-if(location.protocol!=='https:'||location.hostname.endsWith('.invalid')||location.hostname.endsWith('.chatgpt.site'))return
+const offline=()=>loadEvents(calendarSnapshot.map(([title,venue,date,lat,lng,address,url,priceMin,category])=>({title,venue,date,lat,lng,address,url,priceMin,category})),false)
+if(location.protocol!=='https:'||location.hostname.endsWith('.invalid')||location.hostname.endsWith('.chatgpt.site'))return offline()
 try{
 let res=await fetch('/afterglow/events-feed',{signal:AbortSignal.timeout(16000)})
 if(!res.ok)throw Error()
 let rows=(await res.json()).events
+if(!rows?.length)return offline()
+loadEvents(rows,true)
+}catch{offline()}
+}
+function loadEvents(rows,online){
+const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}),clockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'}),now=today()
 let added=0,seen=new Set()
+const lookup=new Map(venues.filter(v=>!v.event).map(v=>[clean(v.name),v]))
 for(let e of rows){
-if(!e.title||!e.venue||e.timeTba||!e.date||!Number.isFinite(Date.parse(e.date)))continue
-let when=new Date(e.date),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}).format(when)
-let [h,m]=when.toLocaleTimeString('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'}).split(':').map(Number)
-if(date<today()||h<11||h>21||!e.url||!/^https:\/\//i.test(e.url))continue
-let pt=[Number(e.lat),Number(e.lng)],place=venues.find(v=>clean(v.name)===clean(e.venue)&&!v.event)
+if(typeof e.title!=='string'||typeof e.venue!=='string'||!e.title||/sold out|canceled|cancelled|postponed/i.test(e.title)||!e.venue||e.timeTba||!e.date||!Number.isFinite(Date.parse(e.date)))continue
+let when=new Date(e.date),date=dateFmt.format(when)
+let [h,m]=clockFmt.format(when).split(':').map(Number)
+if(date<now||h<11||h>21||!e.url||!/^https:\/\//i.test(e.url))continue
+let pt=[Number(e.lat),Number(e.lng)],place=lookup.get(clean(e.venue))
 if(!(pt[0]>29.5&&pt[0]<30.25&&pt[1]>-95.75&&pt[1]<-95.07)){if(!place)continue;pt=place.pt}
 let id='wtm'+date+clean(e.title)
 if(seen.has(id)||e.venue.includes('Toyota Center')&&/rockets/i.test(e.title)&&rockets.some(r=>r[0]===date))continue
@@ -198,8 +206,7 @@ seen.add(id)
 let price=Number(e.priceMin??e.price??NaN)
 addEvent({id,event:true,date,at:h*60+m,area:nearest(pt),pt,name:String(e.title).slice(0,110),cat:/sport/i.test(e.category)?'Sports':'Shows',price:Number.isFinite(price)&&price>=0?Math.ceil(price):45,detail:String(e.venue)+' · '+(Number.isFinite(price)?'Check ticket prices.':'Ticket price unknown. Budget allowance only.'),tags:String(e.category||'event').toLowerCase(),slots:'1',source:'WTM',addr:String(e.address||e.venue),ticket:true,url:e.url});added++
 }
-if(added)liveState=added+' WTM feed listings plus saved dates. Verify tickets.'
+if(added)liveState=(online?'WTM feed':'WTM snapshot · Dec 31, 2026')+' · Verify tickets.'
 if($('kind')&&$('modal').open)filterPlaces()
-}catch{}
 }
 events()
